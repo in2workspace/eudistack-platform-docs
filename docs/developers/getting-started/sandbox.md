@@ -1,38 +1,32 @@
 # Sandbox
 
+El **sandbox** es un tenant de pruebas, `sandbox`, en el entorno `stg`. Sirve para probar tu integración con datos sintéticos antes de pasar a tu tenant de producción.
 
-EUDIStack ofrece un entorno **sandbox** público para que pruebes la integración antes de pasar a un tenant productivo.
-Permite validar flujos completos de emisión y verificación utilizando OID4VCI y OID4VP con datos sintéticos y credenciales de prueba.
+## Qué incluye
 
-## Qué incluye el sandbox
+- Emisor, Verifier y wallet web operativos.
+- Los tipos de atestación genéricos de EUDIStack. Ver el [catálogo de tipos](../issuer/catalog.md).
+- Sin SLA: está pensado solo para desarrollo. Los datos pueden borrarse.
 
-- Tenant `sandbox` con Issuer, Verifier y Wallet operativos.
-- Flujo completos de emisión y presentación de credenciales.
-- Catálogo de credenciales de prueba (LEARCredentialEmployee, etc.).
-- Datos sintéticos para pruebas funcionales.
-- Sin SLA — pensado solo para desarrollo.
+## Direcciones
 
-## Cómo solicitar acceso
-El acceso al sandbox se gestiona manualmente por el equipo de EUDIStack.
-
-1. Contacta con el equipo a través de la página de soporte.
-2. Indica:
-    - Nombre de la organización.
-    - Caso de uso.
-    - Entorno que quieres integrar (Issuer, Verifier o Wallet).
-3. Recibirás:
-    - Código o credenciales de acceso al entorno sandbox.
-    - Información básica de configuración.
-    - Endpoints necesarios para comenzar la integración.
-
-## URLs del entorno de sandbox
-
-| Servicio | URL |
+| Servicio | Dirección |
 |---|---|
-| Issuer API | `https://sandbox.stg.eudistack.net/issuer` |
-| Verifier API | `https://sandbox.stg.eudistack.net/verifier` |
-| Wallet PWA | `https://sandbox.stg.eudistack.net/wallet` |
+| Emisor | `https://sandbox.stg.eudistack.net/issuer` |
+| Verifier | `https://sandbox.stg.eudistack.net/verifier` |
+| Wallet web | `https://sandbox.stg.eudistack.net/wallet` |
+| Metadatos del Emisor | `https://sandbox.stg.eudistack.net/.well-known/openid-credential-issuer/issuer` |
+
+## Cómo obtener acceso
+
+El acceso se da a cada sistema con una credencial de máquina del tenant `sandbox`:
+
+- **Para emitir, consultar o revocar**: sigue [Preparar el acceso](../issuer/access.md). Nos envías tu clave pública y los datos de tu organización, y te devolvemos tu credencial de máquina.
+- **Para iniciar sesión con una credencial (OIDC)**: tu aplicación se da de alta como cliente del Verifier. Ver [OIDC IdP](../guides/oidc-idp.md).
+
+Contacta con el equipo a través de la página de [soporte](../../support.md) e indica tu organización, tu caso de uso y qué quieres integrar.
 
 ## Próximos pasos
 
-Una vez tengas acceso al sandbox, continúa con [tu primera integración](./first-integration.md)
+- [Integrar con el Emisor](../issuer/index.md)
+- [Inicio rápido: tu primera emisión](../issuer/quickstart.md)

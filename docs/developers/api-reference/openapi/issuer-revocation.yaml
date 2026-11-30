@@ -10,8 +10,7 @@ info:
     Errors follow the RFC 9457 problem details shape. `type` is an error code; the codes of each
     HTTP status are listed in its response.
 
-    **Availability.** This operation is **coming soon** for systems (`x-availability: coming-soon`):
-    do not build on it until it is available.
+    This contract describes what is deployed today.
   contact:
     name: EUDIStack
     url: https://eudistack.net
@@ -35,11 +34,8 @@ paths:
     post:
       tags: [Revocation]
       operationId: revokeIssuance
-      summary: Revoke an attestation (coming soon)
-      x-availability: coming-soon
+      summary: Revoke an attestation
       description: |
-        **Coming soon.** Not available to systems yet.
-
         Marks the attestation of the issuance process as revoked in its status list, moves the
         process to Revoked and notifies the holder, without the reason. The reason is internal and
         stays in the audit trail. What each requester may revoke is decided by authorization by powers.
@@ -47,7 +43,7 @@ paths:
         - name: id
           in: path
           required: true
-          description: Issuance process identifier, as returned by the issuance API in `Location`.
+          description: Issuance process identifier, the last segment of the `Location` returned by the issuance API.
           schema: { type: string, format: uuid }
       security:
         - bearer: []
@@ -66,7 +62,8 @@ paths:
         "400":
           description: |
             The request is not valid. `type`:
-            - `BAD_REQUEST` — the identifier is not a UUID, or the reason is missing or longer than 280 characters, with `violations`.
+            - `BAD_REQUEST` — the identifier is not a UUID, or the reason is missing, is not a string
+              or is longer than 280 characters, with `violations`.
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -121,7 +118,10 @@ paths:
                     detail: The attestation is already revoked
                     instance: /api/v1/issuances/0b6f1d2e-8c4a-4b1f-9e2d-7a5c3f8e1b90/revocation
         "429":
-          description: "`type` `rate_limited`: the volume limit was exceeded. Retry after the time in `Retry-After`."
+          description: |
+            `type` `rate_limited`: the volume limit was exceeded. The limit is 30 requests per minute
+            per person, and 300 requests per minute per organization for its systems. Retry after
+            the time in `Retry-After`.
           headers:
             Retry-After:
               description: Seconds to wait before retrying.
@@ -137,7 +137,7 @@ paths:
         "503":
           description: |
             `type` `status_list_unavailable`: the attestation could not be marked in its status list.
-            Nothing was changed. Retry after the time in `Retry-After`.
+            Nothing was changed. Retry after the time in `Retry-After` (5 seconds).
           headers:
             Retry-After:
               description: Seconds to wait before retrying.
@@ -166,7 +166,7 @@ components:
 
     Problem:
       type: object
-      description: Problem details (RFC 9457 shape). `type` is an error code.
+      description: Problem details (RFC 9457 shape). `type` is an error code. `instance` is the request path.
       required: [type, title, status]
       properties:
         type: { type: string, description: Error code. The codes of each HTTP status are listed in its response. }

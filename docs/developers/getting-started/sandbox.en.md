@@ -1,36 +1,32 @@
 # Sandbox
 
-EUDIStack provides a public **sandbox** enviroment so you can test the integration before moving to a production tenant.
-It allows you to validate complete issuance and verification flows using OID4VCI and OID4VP with synthetic data and test credentials.
+The **sandbox** is a test tenant, `sandbox`, in the `stg` environment. Use it to test your integration with synthetic data before you move to your production tenant.
 
-## What the sandbox includes
-- `sandbox` tenant with operational Issuer, Verifier, and Wallet.
-- Complete credential issuance and presentation flows.
-- Test credential catalog (LEARCredentialEmployee, etc.).
-- Synthetic data for functional testing.
-- No SLA — intended for development purposes only.
+## What it includes
 
-## How to request access
-Access to the sandbox is managed manually by the EUDIStack team.
+- Issuer, Verifier and web wallet in operation.
+- The generic EUDIStack attestation types. See the [type catalog](../issuer/catalog.en.md).
+- No SLA: it is intended only for development. Data can be deleted.
 
-1. Contact the team through the support page.
-2. Provide:
-    - Organization name.
-    - Use case.
-    - Environment you want to integrate with (Issuer, Verifier, or Wallet).
-3. You will receive:
-    - Access code or credentials for the sandbox environment.
-    - Basic configuration information.
-    - Required endpoints to start the integration.
+## Addresses
 
-## Sandbox enviroment URLs
-
-| Service | URL |
+| Service | Address |
 |---|---|
-| Issuer API | `https://sandbox.stg.eudistack.net/issuer` |
-| Verifier API | `https://sandbox.stg.eudistack.net/verifier` |
-| Wallet PWA | `https://sandbox.stg.eudistack.net/wallet` |
+| Issuer | `https://sandbox.stg.eudistack.net/issuer` |
+| Verifier | `https://sandbox.stg.eudistack.net/verifier` |
+| Web wallet | `https://sandbox.stg.eudistack.net/wallet` |
+| Issuer metadata | `https://sandbox.stg.eudistack.net/.well-known/openid-credential-issuer/issuer` |
+
+## How to get access
+
+Access is given to each system with a machine credential of the `sandbox` tenant:
+
+- **To issue, query or revoke**: follow [Prepare access](../issuer/access.en.md). You send us your public key and the data of your organization, and we return your machine credential.
+- **To log in with a credential (OIDC)**: your application signs up as a client of the Verifier. See [OIDC IdP](../guides/oidc-idp.en.md).
+
+Contact the team through the [support](../../support.en.md) page and give your organization, your use case and what you want to integrate.
 
 ## Next steps
 
-Once you have access to the sandbox, continue with [your first integration](./first-integration.md)
+- [Integrate with the Issuer](../issuer/index.en.md)
+- [Quickstart: your first issuance](../issuer/quickstart.en.md)

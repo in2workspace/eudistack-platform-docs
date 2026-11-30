@@ -22,8 +22,7 @@ Las APIs públicas de EUDIStack están organizadas por servicio. Cada una se exp
 
 ??? info "Convenciones que aplican a todos los endpoints"
 
-    - **Autenticación**: OAuth 2.0 client credentials. Tokens vinculados con DPoP.
-    - **Tenant**: derivado del subdominio de la URL.
-    - **Errores**: respuestas RFC 7807 (`application/problem+json`).
-    - **Paginación**: cursor-based (`page_token` / `next_page_token`).
-    - **Versionado**: en el path (`/v1/...`); cambios breaking incrementan la versión.
+    - **Autenticación**: `Authorization: Bearer <access_token>`. Para sistemas, el token lo emite el Verifier con el grant `client_credentials` y la credencial de máquina (ver [Autenticación M2M](../issuer/authentication.md)).
+    - **Tenant**: se deduce de la dirección, `https://<tenant>.<entorno>.eudistack.net`. No envíes cabecera de tenant.
+    - **Errores**: `application/problem+json` (RFC 9457). Programa tu lógica sobre `type`.
+    - **Versionado**: en la ruta (`/api/v1/...`). Un cambio incompatible incrementa la versión.

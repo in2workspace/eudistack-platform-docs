@@ -1,108 +1,11 @@
-# Your First Integration
+# Verify a presentation (OID4VP)
 
-This guide walks you step by step through a complete flow: issuing a credential, receiving it in a test wallet, and presenting it to a Verifier.
+This guide shows how to ask a wallet to present a credential to the Verifier and how to get the result.
 
-## Flow diagram
+!!! info "To issue attestations"
+    If you need to issue, query or revoke attestations, start with [Integrate with the Issuer](../issuer/index.en.md) and its [quickstart](../issuer/quickstart.en.md).
 
-```mermaid
-sequenceDiagram
-    participant Your system
-    participant Issuer API
-    participant Wallet
-    participant Verifier API
-
-    Your system->>Issuer API: 1. Create credential offer
-    Issuer API-->>Your system: credential_offer (URL/QR)
-    Your system-->>Wallet: 2. Deliver offer to user
-    Wallet->>Issuer API: 3. Redeem offer (OID4VCI)
-    Issuer API-->>Wallet: SD-JWT VC credential
-    Verifier API->>Wallet: 4. Request presentation (OID4VP)
-    Wallet-->>Verifier API: Signed presentation
-    Verifier API-->>Your system: 5. Verification result
-```
-
-??? info "Prerequisites before starting"
-
-    - Access to the sandbox. Request it at [Sandbox](sandbox.md). Environment URLs:
-        - Issuer: `https://sandbox.stg.eudistack.net/issuer`
-        - Wallet: `https://sandbox.stg.eudistack.net/wallet`
-        - Verifier: `https://sandbox.stg.eudistack.net/verifier`
-    - A valid Bearer Token (provided by the EUDIStack team when granting sandbox access).
-    - Postman or curl.
-
-## Step 1: Create a credential (Issuer)
-
-=== "Request"
-
-    ```http
-    POST https://sandbox.stg.eudistack.net/issuer/api/v1/issuances
-    Content-Type: application/json
-    Authorization: Bearer {{token}}
-    ```
-
-=== "Body"
-
-    ```json
-    {
-      "credential_configuration_id": "learcredential.employee.sd.1",
-      "payload": {
-        "mandator": {
-          "organizationIdentifier": "VATES-12345678A",
-          "organization": "EUDIStack Demo",
-          "commonName": "Admin User",
-          "email": "admin@eudistack.com",
-          "country": "ES"
-        },
-        "mandatee": {
-          "firstName": "Mandatee",
-          "lastName": "Test",
-          "email": "mandatee-test@eudistack.com"
-        },
-        "power": [
-          {
-            "function": "Admin",
-            "action": ["Execute"]
-          }
-        ]
-      },
-      "delivery": "ui",
-      "email": "your-email@x.com",
-      "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code"
-    }
-    ```
-
-=== "Response"
-
-    ```json
-    {
-      "credential_offer_uri": "openid-credential-offer://?credential_offer_uri=https://sandbox.stg.eudistack.net/issuer/oid4vci/v1/credential-offer/XXXX"
-    }
-    ```
-
-## Step 2: Open the Credential Offer (Wallet)
-
-1. Copy the `credential_offer_uri` from the previous response.
-2. Go to the wallet: `https://sandbox.stg.eudistack.net/wallet`.
-3. Log in or create a wallet.
-4. Select "Scan credential".
-5. Paste the previously copied `credential_offer_uri`.
-
-The Wallet will automatically interpret the offer.
-
-## Step 3: Credential redemption (OID4VCI)
-
-If the flow is **pre-authorized code**:
-
-- The Wallet requests an **activation code** (`tx_code`).
-- Enter the code received by email.
-
-Once validated:
-
-- The Wallet exchanges the `pre-authorized_code` for an `access_token`.
-- Downloads the signed credential from the Issuer.
-- Stores the credential in the user's Wallet.
-
-## Step 4: Start verification (OID4VP)
+## Step 1: Start the verification
 
 === "Request"
 
@@ -120,20 +23,20 @@ Once validated:
     }
     ```
 
-    > **Note:** the `session_id` value is the `{id}` used in **Option B: Polling** (`GET /api/v1/authorization-request/{id}`) and as the `state` parameter in **Option A** SSE events.
+    > **Note:** the `session_id` value is the `{id}` used in **Option B: Polling** (`GET /verifier/oid4vp/auth-request/{id}`).
 
-Open the Wallet:
+Open the wallet:
 
 1. Scan or copy the Verifier request.
 2. Select the credential to present.
 
-## Step 5: Retrieve verification result
+## Step 2: Get the result
 
-There are two ways to obtain the result.
+There are two ways to get the result.
 
 === "Option A: Callback"
 
-    The Verifier sends the result to your `redirect_uri` once the Wallet completes the presentation:
+    The Verifier sends the result to your `redirect_uri` when the wallet completes the presentation:
 
     ```http
     POST /oid4vp/auth-response
@@ -150,27 +53,21 @@ There are two ways to obtain the result.
 
 === "Option B: Polling"
 
-    Query the verification status using the integrator-facing endpoint, with the `session_id` obtained in Step 4:
+    Query the status of the verification by session ID with the verification status/result endpoint documented in the Verifier reference.
 
-    ```http
-    GET https://sandbox.stg.eudistack.net/verifier/api/v1/authorization-request/{id}
-    Authorization: Bearer {{token}}
-    ```
+    Do not use `GET /verifier/oid4vp/auth-request/{id}` for this step: the wallet uses that endpoint to get the presentation request JWT, not to query the result of the verification.
+
+    The polling response has a format similar to this one:
 
     ```json
     {
-      "session_id": "abc123",
-      "status": "verified",
       "verified": true,
       "credential_type": "learcredential.employee.sd.1"
     }
     ```
 
-    !!! warning "Do not confuse with the Wallet endpoint"
-        `GET /oid4vp/auth-request/{id}` is a **Wallet-facing** OID4VP protocol endpoint used by the Wallet to retrieve the presentation request JWT. It is **not** a verification-status endpoint for integrators.
-
 ## Next steps
 
-- [Concepts: OID4VCI](../concepts/oid4vci.md)
-- [Concepts: OID4VP](../concepts/oid4vp.md)
-- [API Reference](../api-reference/index.md)
+- [Concepts: OID4VP](../concepts/oid4vp.en.md)
+- [OIDC IdP: login with a credential](../guides/oidc-idp.en.md)
+- [Verifier API reference](../api-reference/verifier.en.md)

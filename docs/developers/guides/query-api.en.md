@@ -10,7 +10,7 @@ Query from your backend what your organization has issued: the detail of an issu
     - You want to feed your own systems with what was issued.
 
 ??? info "Prerequisites"
-    - An `access_token` from the Verifier, obtained with your system's machine credential, as in [step 1 of the Issuance API](issuance-api.en.md#step-1-get-the-access-token).
+    - An `access_token` from the Verifier, obtained with your machine credential. See [M2M authentication](../issuer/authentication.en.md).
     - The `Onboarding · Execute` power in your tenant's domain. You see your organization's issuance processes; the tenant administrator sees the whole tenant.
 
 This guide describes what the API does today. What comes in later versions is at the end, in [Coming in later versions](#coming-in-later-versions).

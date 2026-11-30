@@ -2,9 +2,6 @@
 
 Revoca desde tu backend una atestación que emitió tu organización, antes de que caduque: por una baja, un error en los datos o un compromiso de la información. Sin pasar por el Portal de Administración.
 
-!!! info "Próximamente"
-    La revocación por API aún no está disponible para sistemas. Hoy solo se puede revocar desde el Portal de Administración. Esta guía describe el contrato para que puedas preparar la integración.
-
 [:material-file-document: **Contrato OpenAPI de revocación**](../api-reference/issuer.md#api-de-revocacion){ .md-button .md-button--primary }
 [:material-magnify: API de consulta](query-api.md){ .md-button }
 
@@ -13,7 +10,7 @@ Revoca desde tu backend una atestación que emitió tu organización, antes de q
     - Quieres revocar desde tus propios procesos, con reintentos automáticos.
 
 ??? info "Requisitos previos"
-    - Un `access_token` del Verifier, obtenido con la credencial de máquina de tu sistema, como en el [paso 1 de la API de emisión](issuance-api.md#paso-1-obten-el-token-de-acceso).
+    - Un `access_token` del Verifier, obtenido con tu credencial de máquina. Ver [Autenticación M2M](../issuer/authentication.md).
     - El poder `Onboarding · Execute` en el dominio de tu tenant. Revocas las atestaciones de tu organización; el administrador del tenant, las de todo el tenant.
     - El identificador del proceso de emisión de la atestación: el que devolvió la emisión en `Location`, o el `procedure_id` que te da la [API de consulta](query-api.md).
 
@@ -63,6 +60,8 @@ Content-Type: application/json
 ```http
 HTTP/1.1 204 No Content
 ```
+
+La respuesta no lleva cuerpo. Si consultas el [detalle](query-api.md#detalle-de-una-emision), el proceso está en `REVOKED`.
 
 Guarda el identificador que devuelve la emisión en `Location`: es la forma de revocar después. Si no lo tienes, localízalo en el [listado de la API de consulta](query-api.md#listar-lo-emitido), que hoy devuelve todo tu ámbito sin filtros, y revoca solo los procesos en estado `VALID`.
 
