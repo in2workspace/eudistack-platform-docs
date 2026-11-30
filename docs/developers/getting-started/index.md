@@ -1,19 +1,9 @@
 # Primeros pasos
 
+Elige por dónde empezar según lo que quieras integrar:
 
-Esta guía te lleva de cero a tener tu primera integración funcional con EUDIStack.
+- **Emitir, consultar o revocar atestaciones**: [Integrar con el Emisor](../issuer/index.md) y su [inicio rápido](../issuer/quickstart.md).
+- **Iniciar sesión con una credencial**: [OIDC IdP](../guides/oidc-idp.md).
+- **Verificar una presentación**: [Verificar una presentación (OID4VP)](first-integration.md).
 
-## Camino recomendado
-
-1. **[Sandbox](sandbox.md)** — solicita acceso al entorno de pruebas y obtén tus credenciales de desarrollo.
-2. **[Tu primera integración](first-integration.md)** — emite y verifica una credencial end-to-end usando los endpoints públicos.
-3. **[Conceptos clave](../concepts/index.md)** — entiende los protocolos antes de pasar a producción.
-4. **[Guías por caso de uso](../guides/index.md)** — escoge la integración que necesitas (OIDC, SCIM, API).
-
-## Requisitos
-
-??? info "Qué necesitas antes de empezar"
-
-    - Familiaridad con OAuth 2.0 y JWT.
-    - Capacidad de exponer un endpoint HTTPS para callbacks (en desarrollo basta con un túnel tipo ngrok).
-    - Cliente HTTP de tu elección (curl, Postman, código nativo).
+Para probar, usa el [sandbox](sandbox.md).

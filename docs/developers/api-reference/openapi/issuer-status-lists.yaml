@@ -4,10 +4,19 @@ info:
   version: "1"
   summary: Published status lists for verifiers.
   description: |
-    Signed status lists of a tenant, served without authentication. A Token Status List (SD-JWT VC and
-    mdoc attestations) is served as JWT or CWT at the same path depending on `Accept`. A Bitstring Status
-    List (W3C attestations) is served as a BitstringStatusListCredential. Paths do not change if the lists
-    move to a CDN.
+    Signed status lists of a tenant, served without authentication. Each list is reachable only
+    through the path of its own format:
+    - Token Status List (draft-ietf-oauth-status-list), for SD-JWT VC attestations (`dc+sd-jwt`),
+      served as a JWT. The attestation points to it in `status.status_list.uri` and `idx`.
+    - Bitstring Status List (W3C), for W3C attestations (`jwt_vc_json`), served as a signed
+      BitstringStatusListCredential. The attestation points to it in `credentialStatus`.
+
+    Both are signed with `ES256` and carry the signing certificate chain in the `x5c` header.
+    Responses are sent with `Cache-Control: no-cache, no-store`. A list carries no `ttl`: a
+    verifier decides how long to keep it.
+
+    This contract describes what is deployed today. Errors of these paths are JSON with
+    `Content-Type: application/json`, not `application/problem+json`.
   contact:
     name: EUDIStack
     url: https://eudistack.net
@@ -33,44 +42,51 @@ paths:
       tags: [Status lists]
       operationId: getTokenStatusList
       summary: Get a Token Status List
+      description: |
+        Returns the signed Token Status List as a compact JWT with header `typ` `statuslist+jwt`.
+        Its payload has `sub` (the URL of the list), `iss`, `iat`, `exp` (one year after `iat`)
+        and `status_list` with `bits` `1` and `lst` (the list, compressed with DEFLATE in ZLIB
+        format and base64url-encoded). It has no `ttl`.
+
+        Only the JWT representation is served. A request whose `Accept` excludes
+        `application/statuslist+jwt` (for example `application/statuslist+cwt`) gets `406`.
       parameters:
         - $ref: "#/components/parameters/ListId"
-        - name: Accept
-          in: header
-          required: false
-          schema:
-            type: string
-            enum: [application/statuslist+jwt, application/statuslist+cwt]
-            default: application/statuslist+jwt
       responses:
         "200":
-          description: The signed list. Carries `ttl` of 900 seconds and no `exp`.
+          description: The signed list.
           content:
             application/statuslist+jwt:
               schema: { type: string, description: Compact JWT. }
-            application/statuslist+cwt:
-              schema: { type: string, format: binary, description: "CWT, once mdoc is issued." }
+              example: "eyJzaWdUIjoiMjAyNi0xMS0zMFQxMDo1NDo1Ni40NjQwODM4NDVaIiwieDVjIjpb..."
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
-        "406":
-          description: "`type` `not_acceptable`: the requested representation is not available."
-          content:
-            application/problem+json:
-              schema: { $ref: "#/components/schemas/Problem" }
+        "406": { $ref: "#/components/responses/NotAcceptable" }
 
   /w3c/v1/credentials/status/{listId}:
     get:
       tags: [Status lists]
       operationId: getBitstringStatusList
       summary: Get a Bitstring Status List
+      description: |
+        Returns the signed BitstringStatusListCredential as a compact JWT with header `typ`
+        `vc+jwt`. Its payload is the credential itself: `@context`, `id` (the URL of the list),
+        `type` `[VerifiableCredential, BitstringStatusListCredential]`, `issuer` and
+        `credentialSubject` with `type` `BitstringStatusList`, `statusPurpose` `revocation` and
+        `encodedList` (multibase base64url of the GZIP-compressed list). It has no `validUntil`
+        and no `ttl`.
       parameters:
         - $ref: "#/components/parameters/ListId"
       responses:
         "200":
-          description: The signed BitstringStatusListCredential. Carries `ttl` of 900000 milliseconds and no `validUntil`.
+          description: The signed BitstringStatusListCredential.
           content:
             application/vc+jwt:
               schema: { type: string, description: Compact JWT. }
+              example: "eyJzaWdUIjoiMjAyNi0xMS0zMFQxMDo1NDo1NS4yMjI5MDczODVaIiwieDVjIjpb..."
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "406": { $ref: "#/components/responses/NotAcceptable" }
 
 components:
   parameters:
@@ -78,23 +94,46 @@ components:
       name: listId
       in: path
       required: true
-      schema: { type: string }
+      description: Numeric identifier of the list, as it appears at the end of the list URL in the attestation.
+      schema: { type: integer, format: int64, minimum: 1 }
 
   responses:
-    NotFound:
-      description: "`type` `status_list_not_found`: no list is published at this path."
+    BadRequest:
+      description: "`type` `BAD_REQUEST`: `listId` is not a number."
       content:
-        application/problem+json:
-          schema: { $ref: "#/components/schemas/Problem" }
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: |
+        No list is served at this path. `type`:
+        - `status_list_not_found` — no list has this identifier, or the list has the other format
+          (it is served only at the path of its own format).
+        - `status_list_not_available` — the list exists but has no signed version yet.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            type: status_list_not_found
+            title: Status list not found
+            status: 404
+            detail: Status list not found
+            instance: 808c6ca3-eba1-44d3-b91e-229b763afa89
+    NotAcceptable:
+      description: |
+        The `Accept` header excludes the only representation served. The body is not a problem
+        details object and its shape depends on the `Accept` sent; do not rely on it.
+      content:
+        application/json:
+          schema: { type: object }
 
   schemas:
-    Problem:
+    Error:
       type: object
-      description: Problem details (RFC 9457 shape). `type` is an error code.
+      description: Error body. `type` is an error code. `instance` is an identifier of the request, not a path.
       required: [type, title, status]
       properties:
-        type: { type: string }
+        type: { type: string, description: Error code. The codes of each HTTP status are listed in its response. }
         title: { type: string }
         status: { type: integer }
         detail: { type: string }
-        instance: { type: string, format: uri-reference }
+        instance: { type: string, description: Identifier of the request (a UUID). }

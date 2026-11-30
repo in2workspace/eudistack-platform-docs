@@ -10,7 +10,7 @@ Consulta desde tu backend lo que ha emitido tu organización: el detalle de una 
     - Quieres alimentar tus propios sistemas con lo emitido.
 
 ??? info "Requisitos previos"
-    - Un `access_token` del Verifier, obtenido con la credencial de máquina de tu sistema, como en el [paso 1 de la API de emisión](issuance-api.md#paso-1-obten-el-token-de-acceso).
+    - Un `access_token` del Verifier, obtenido con tu credencial de máquina. Ver [Autenticación M2M](../issuer/authentication.md).
     - El poder `Onboarding · Execute` en el dominio de tu tenant. Ves los procesos de emisión de tu organización; el administrador del tenant ve los de todo el tenant.
 
 Esta guía describe lo que la API hace hoy. Lo que llegará en próximas versiones está al final, en [Próximas versiones](#proximas-versiones).

@@ -9,13 +9,8 @@ info:
     Errors follow the RFC 9457 problem details shape. `type` is an error code; the codes of each
     HTTP status are listed in its response.
 
-    **Availability.** This contract describes the complete API. Parts not deployed yet say
-    **Coming soon** or **Today** in their description and carry `x-availability: coming-soon` or
-    `x-availability: partial`. Do not build on them until they are available:
-    - Coming soon: the `Location` header, offer renewal, `organization`, `validFrom` / `validUntil`,
-      `direct` with `holder_key`, and the `409`/`422` idempotency errors.
-    - Partial: any catalog type (today only the LEAR types and the product certification),
-      `X-Idempotency-Key`, error codes and media type, and the volume limit.
+    This contract describes what is deployed today. Defined but not deployed yet: `direct` delivery
+    with `holder_key` for the types bound to the holder's wallet.
   contact:
     name: EUDIStack
     url: https://eudistack.net
@@ -45,8 +40,16 @@ paths:
         to the flow of the requested delivery mode and returns its result:
         - `email`: confirmation that the credential offer was sent to the holder email.
         - `ui`: the credential offer link.
-        - `direct`: the signed attestation.
-        What each requester may issue is decided by authorization by powers.
+        - `direct`: the signed attestation. The process is left Valid, or Issued when the validity
+          starts later.
+
+        Any attestation type of the catalog that is enabled in the tenant can be requested. What each
+        requester may issue is decided by authorization by powers.
+
+        `direct` is only available for types that are not bound to the holder's wallet. The types
+        bound to the holder's wallet (those whose issuer metadata declares `proof_types_supported`,
+        for example the employee LEARCredential, `doctorid` and the PID) get `409`
+        `delivery_mode_not_eligible` with `direct`.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       security:
@@ -73,8 +76,7 @@ paths:
                   grant_type: "urn:ietf:params:oauth:grant-type:pre-authorized_code"
                   payload: {}
               direct:
-                summary: Signed attestation returned, bound to the holder key (coming soon)
-                description: "**Coming soon.** Today `direct` is only available for types without holder binding."
+                summary: Signed machine attestation returned, bound to the machine key
                 value:
                   credential_configuration_id: learcredential.machine.sd.1
                   delivery: direct
@@ -116,19 +118,14 @@ paths:
           description: |
             The request is not valid. `type`:
             - `BAD_REQUEST` — malformed request or wrong field format, with `violations`.
-              **Today** without `violations`.
             - `invalid_delivery_mode` — `delivery` is not `email`, `ui` or `direct`.
-              **Today** an unknown mode returns `invalid_request`.
             - `unsupported_credential_type` — the attestation type is unknown or not enabled in the tenant.
             - `payload_validation_error` — the payload does not match the schema of the type, with `violations`.
             - `invalid_holder_key` — `holder_key` is missing when required, is not a valid public JWK, or contains private members.
-              **Coming soon**, with `holder_key`.
             - `invalid_grant_type` — `grant_type` is not one of its two values.
-            - `invalid_validity` — the validity end is not after the start, or the duration is above the type maximum.
-              **Coming soon**, with `validFrom` / `validUntil`.
+            - `invalid_validity` — a validity date is not an ISO 8601 date-time, the end is not after
+              the start, or the duration is above the maximum of the type.
             - `unknown_organization` — `organization` is not an organization of the tenant.
-              **Coming soon**, with `organization`.
-          x-availability: partial
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -162,7 +159,10 @@ paths:
             The request is not allowed. `type`:
             - `tenant_mismatch` — the request tenant is not the tenant of the requester's attestation.
             - `tenant_not_resolved` — no tenant could be resolved for the request.
-            - `insufficient_permission` — the requester may not issue this attestation, or may not issue for another organization (authorization by powers).
+            - `insufficient_permission` — the requester may not issue this attestation, or may not
+              issue for another organization (authorization by powers). `reason` can give the rule
+              that denied it, for example `certification_power_required` (a product certification
+              needs the power Certification · Attest) or `on_behalf_requires_tenant_admin`.
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -172,28 +172,39 @@ paths:
                 status: 403
                 detail: The requester may not issue this attestation
                 instance: /api/v1/issuances
+                reason: certification_power_required
         "409":
           description: |
             The request conflicts with the configuration or with another request. `type`:
-            - `delivery_mode_not_eligible` — the type or the tenant does not allow the requested delivery mode.
-            - `idempotency_in_progress` — another request with the same `X-Idempotency-Key` is in progress.
-              **Coming soon**: today both requests are processed.
+            - `delivery_mode_not_eligible` — the type or the tenant does not allow the requested
+              delivery mode. Among them, `direct` for a type bound to the holder's wallet.
+            - `idempotency_in_progress` — another request with the same `X-Idempotency-Key` is in
+              progress. Retry after the time in `Retry-After`.
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying. Sent with `idempotency_in_progress`.
+              schema: { type: integer, minimum: 0 }
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "413":
+          description: |
+            The request body is larger than 256 KiB. When `Content-Length` declares the size, the
+            response has no body; otherwise the body has `type` `payload_too_large`.
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
         "422":
           description: |
             `type` `idempotency_key_reused`: the same `X-Idempotency-Key` was sent with a different body.
-            **Coming soon**: today the response of the first request is returned.
-          x-availability: coming-soon
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
         "429":
           description: |
-            `type` `rate_limited`: the volume limit was exceeded. Retry after the time in `Retry-After`.
-            **Today** the limit is 100 requests per minute per IP address, and the response has no body.
-          x-availability: partial
+            `type` `rate_limited`: the volume limit was exceeded. The limit is 30 requests per minute
+            per person, and 300 requests per minute per organization for its systems. Retry after
+            the time in `Retry-After`.
           headers:
             Retry-After:
               description: Seconds to wait before retrying.
@@ -207,10 +218,6 @@ paths:
             - `persistence_failed` — the issuance process could not be stored.
             - `delivery_failed` — the delivery flow failed for another reason.
             - `INTERNAL_SERVER_ERROR` — unexpected error.
-
-            **Today** a failed delivery returns `500` with the `responses` envelope as
-            `application/json`: the failed entry carries its own `status` and `error`.
-          x-availability: partial
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -239,24 +246,21 @@ paths:
     post:
       tags: [Issuance]
       operationId: renewCredentialOffer
-      summary: Renew the credential offer of an issuance process (coming soon)
-      x-availability: coming-soon
+      summary: Renew the credential offer of an issuance process
       description: |
-        **Coming soon.** Not deployed yet: today the offer can only be renewed from the link in the
-        email the holder receives.
-
         Creates a new credential offer for an issuance process that is still a draft (the holder has
         not collected the attestation) and delivers it with the process delivery mode:
         - `email`: sends the new offer to the holder email.
         - `ui`: returns the new credential offer link.
         The new offer voids the previous one and keeps the grant of the process. An offer is valid
         for 10 minutes, so a requester that shows offers with `ui` renews them with this operation.
-        Allowed to whoever may issue in the organization of the process (authorization by powers).
+        Allowed to whoever may issue the process again in its organization (authorization by powers).
+        No request body.
       parameters:
         - name: id
           in: path
           required: true
-          description: Issuance process identifier, as returned by the issuance in `Location`.
+          description: Issuance process identifier, the last segment of the `Location` returned by the issuance.
           schema: { type: string, format: uuid }
       security:
         - bearer: []
@@ -341,26 +345,25 @@ components:
       name: X-Idempotency-Key
       required: false
       description: |
-        Recommended for systems, which retry automatically. For 24 hours, the same key with the same
-        body returns the same successful response without creating another issuance process, whichever
-        issuer instance serves it. Error responses are not stored: a retry after an error is processed again.
-
-        **Today** partial: the successful response is kept for 1 hour and is lost if the service
-        restarts; a different body or a concurrent request with the same key is not rejected. Do not
-        send two requests with the same key at once, and do not reuse a key for a different issuance.
-      x-availability: partial
+        Recommended for systems, which retry automatically. The key is kept per requester for
+        24 hours, whichever issuer instance serves the request:
+        - Same key and same body: the same successful response, with the same `Location`, without
+          creating another issuance process.
+        - Same key and a different body: `422` `idempotency_key_reused`.
+        - Same key while another request with it is in progress: `409` `idempotency_in_progress`.
+        Error responses are not stored: a retry after an error is processed again. A key longer
+        than 255 characters gets `400` `BAD_REQUEST`.
       schema: { type: string, maxLength: 255 }
 
   headers:
     Location:
       description: |
-        URI of the created issuance process. Returned when the delivery succeeds.
-        **Coming soon**: not returned yet.
-      x-availability: coming-soon
+        Absolute URL of the created issuance process. Returned when the delivery succeeds. Its last
+        segment is the process identifier used by the query, renewal and revocation operations.
       schema:
         type: string
-        format: uri-reference
-        examples: [/api/v1/issuances/0b6f1d2e-8c4a-4b1f-9e2d-7a5c3f8e1b90]
+        format: uri
+        examples: [https://sandbox.stg.eudistack.net/issuer/api/v1/issuances/0b6f1d2e-8c4a-4b1f-9e2d-7a5c3f8e1b90]
 
   schemas:
     IssuanceRequest:
@@ -371,16 +374,14 @@ components:
           type: string
           maxLength: 100
           pattern: "^[a-zA-Z0-9._-]+$"
-          description: |
-            Attestation configuration from the catalog, enabled in the tenant. Alias `schema`.
-            **Today** only the LEAR types and the product certification can be issued through this API.
-          x-availability: partial
+          description: Attestation configuration from the catalog, enabled in the tenant. Alias `schema`.
         payload:
           type: object
           description: |
             Attestation attributes, validated against the schema of the type.
-            `validFrom` / `validUntil` (ISO 8601) request the validity dates, only if the type allows it; otherwise they are ignored.
-            **Coming soon**: today `validFrom` / `validUntil` are ignored and the default validity of the type applies.
+            `validFrom` / `validUntil` (ISO 8601 date-time) request the validity dates. They are
+            applied only if the tenant catalog entry of the type lets the requester set the dates;
+            otherwise they are ignored without an error and the default validity of the type applies.
         email:
           type: string
           format: email
@@ -399,21 +400,21 @@ components:
         organization:
           type: string
           maxLength: 100
+          pattern: "^[a-zA-Z0-9._:-]*$"
           description: |
             `organizationIdentifier` of the organization of the tenant the attestation belongs to
-            (e.g. `VATES-B00000000`). Optional: by default, the requester's organization. Only a tenant administrator (or the platform administrator acting as one) may
-            indicate another organization.
-            **Coming soon**: today the field is ignored.
-          x-availability: coming-soon
+            (e.g. `VATES-B00000000`). Optional: by default, the requester's organization. Only a
+            tenant administrator (or the platform administrator acting as one) may indicate another
+            organization.
         holder_key:
           $ref: "#/components/schemas/PublicJwk"
 
     PublicJwk:
       type: object
       description: |
-        Holder public key (RFC 7517). Required when the type requires cryptographic holder binding and `delivery` is `direct`. Rejected if it contains private members.
-        **Coming soon**: today `direct` is only available for types without holder binding.
-      x-availability: coming-soon
+        Holder public key (RFC 7517), as a bare JWK. Required in every delivery mode for the machine
+        LEARCredential types (`learcredential.machine.*`): it becomes the `cnf` of the attestation.
+        Rejected with `invalid_holder_key` if it contains private members such as `d`.
       required: [kty]
       properties:
         kty: { type: string, examples: [EC] }
@@ -459,6 +460,9 @@ components:
         status: { type: integer }
         detail: { type: string }
         instance: { type: string, format: uri-reference }
+        reason:
+          type: string
+          description: Optional sub-code of `type`, for example the authorization rule that denied the request.
         violations:
           type: array
           description: Field-level violations, for data errors.

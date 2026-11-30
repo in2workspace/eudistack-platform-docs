@@ -1,108 +1,11 @@
-# Tu primera integración
+# Verificar una presentación (OID4VP)
 
-Esta guía te lleva paso a paso por un flujo completo: emitir una credencial, recibirla en un wallet de prueba y presentarla a un Verifier.
+Esta guía muestra cómo pedir a un wallet que presente una credencial al Verifier y cómo recoger el resultado.
 
-## Esquema del flujo
+!!! info "Para emitir atestaciones"
+    Si lo que necesitas es emitir, consultar o revocar atestaciones, empieza por [Integrar con el Emisor](../issuer/index.md) y su [inicio rápido](../issuer/quickstart.md).
 
-```mermaid
-sequenceDiagram
-    participant Tu sistema
-    participant Issuer API
-    participant Wallet
-    participant Verifier API
-
-    Tu sistema->>Issuer API: 1. Crear oferta de credencial
-    Issuer API-->>Tu sistema: credential_offer (URL/QR)
-    Tu sistema-->>Wallet: 2. Entregar oferta al usuario
-    Wallet->>Issuer API: 3. Canjear oferta (OID4VCI)
-    Issuer API-->>Wallet: Credencial SD-JWT VC
-    Verifier API->>Wallet: 4. Solicitar presentación (OID4VP)
-    Wallet-->>Verifier API: Presentación firmada
-    Verifier API-->>Tu sistema: 5. Resultado de verificación
-```
-
-??? info "Prerrequisitos antes de empezar"
-
-    - Acceso al sandbox. Solicítalo en [Sandbox](sandbox.md). URLs del entorno:
-        - Issuer: `https://sandbox.stg.eudistack.net/issuer`
-        - Wallet: `https://sandbox.stg.eudistack.net/wallet`
-        - Verifier: `https://sandbox.stg.eudistack.net/verifier`
-    - Un Bearer Token válido (proporcionado por el equipo de EUDIStack al dar acceso al sandbox).
-    - Postman o curl.
-
-## Paso 1: Crear una credencial (Issuer)
-
-=== "Request"
-
-    ```http
-    POST https://sandbox.stg.eudistack.net/issuer/api/v1/issuances
-    Content-Type: application/json
-    Authorization: Bearer {{token}}
-    ```
-
-=== "Body"
-
-    ```json
-    {
-      "credential_configuration_id": "learcredential.employee.sd.1",
-      "payload": {
-        "mandator": {
-          "organizationIdentifier": "VATES-12345678A",
-          "organization": "EUDIStack Demo",
-          "commonName": "Admin User",
-          "email": "admin@eudistack.com",
-          "country": "ES"
-        },
-        "mandatee": {
-          "firstName": "Mandatee",
-          "lastName": "Test",
-          "email": "mandatee-test@eudistack.com"
-        },
-        "power": [
-          {
-            "function": "Admin",
-            "action": ["Execute"]
-          }
-        ]
-      },
-      "delivery": "ui",
-      "email": "tu-correo@x.com",
-      "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code"
-    }
-    ```
-
-=== "Response"
-
-    ```json
-    {
-      "credential_offer_uri": "openid-credential-offer://?credential_offer_uri=https://sandbox.stg.eudistack.net/issuer/oid4vci/v1/credential-offer/XXXX"
-    }
-    ```
-
-## Paso 2: Abrir la Credential Offer (Wallet)
-
-1. Copia el `credential_offer_uri` de la respuesta anterior.
-2. Accede al wallet `https://sandbox.stg.eudistack.net/wallet`.
-3. Inicia sessión o crea un wallet.
-4. Selecciona "Scan credential".
-5. Pega el `credential_offer_uri` copiado anteriormente.
-
-El Wallet interpretará automáticamente la oferta.
-
-## Paso 3: Canje de credencial (OID4VCI)
-
-Si el flujo es **pre-authorized code**:
-
-- El Wallet solicita un **código de activación** `tx_code`.
-- Introduce el código recibido por email.
-
-Una vez validado:
-
-- El Wallet intercambia el `pre-authorized_code` por un `access_token`.
-- Descarga la credencial firmada desde el Issuer.
-- Almacena la credencial en el Wallet del usuario.
-
-## Paso 4: Iniciar verificación (OID4VP)
+## Paso 1: Iniciar la verificación
 
 === "Request"
 
@@ -127,7 +30,7 @@ Abre el Wallet:
 1. Escanea o copia la solicitud del Verifier.
 2. Selecciona la credencial a presentar.
 
-## Paso 5: Recoger resultado de la verificación
+## Paso 2: Recoger el resultado
 
 Existen dos formas de obtener el resultado.
 
@@ -165,6 +68,6 @@ Existen dos formas de obtener el resultado.
 
 ## Próximos pasos
 
-- [Conceptos: OID4VCI](../concepts/oid4vci.md)
 - [Conceptos: OID4VP](../concepts/oid4vp.md)
-- [Referencia API](../api-reference/index.md)
+- [OIDC IdP: login con credencial](../guides/oidc-idp.md)
+- [Referencia de la API del Verifier](../api-reference/verifier.md)

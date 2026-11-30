@@ -1,0 +1,107 @@
+# Prepare access
+
+Your system identifies itself to EUDIStack with a **machine credential** (`LEARCredentialMachine`). We issue it with your public key, and your system uses it with its private key to request tokens. There is no user, password or shared secret.
+
+This process is the same in the sandbox and in production. Only the tenant and the environment change.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Your team
+    participant E as EUDIStack
+
+    S->>S: Generates a P-256 key pair
+    S->>E: Public key + organization and system data
+    E->>E: Issues your machine credential
+    E-->>S: Credential (JWT) + client_id + tenant address
+    S->>S: Stores the private key and the credential in its secrets manager
+```
+
+---
+
+## Step 1: Generate your key pair
+
+Generate a key pair on the **P-256** curve (ES256 algorithm) in your system. In production, do it in a key store (HSM or KMS) if possible.
+
+```bash
+openssl ecparam -name prime256v1 -genkey -noout -out private-key.pem
+openssl ec -in private-key.pem -pubout -out public-key.pem
+```
+
+Send us the public key in **JWK** format (RFC 7517), with exactly these four fields. This script converts it from the PEM file:
+
+```python
+# pip install cryptography
+import base64, json, sys
+from cryptography.hazmat.primitives.serialization import load_pem_public_key
+
+def b64url(n):
+    return base64.urlsafe_b64encode(n.to_bytes(32, "big")).rstrip(b"=").decode()
+
+with open(sys.argv[1], "rb") as f:
+    numbers = load_pem_public_key(f.read()).public_numbers()
+print(json.dumps({"kty": "EC", "crv": "P-256", "x": b64url(numbers.x), "y": b64url(numbers.y)}))
+```
+
+```bash
+python jwk.py public-key.pem
+```
+
+```json
+{"kty": "EC", "crv": "P-256", "x": "nwXuj7lneoJIyc_Te5sETJRjzkVMxeBHu8YfTvC5ae4", "y": "ecSmRm98lH2ha6ooaaIPqf9Oyn8e8IWcnRMZp9XLC4E"}
+```
+
+!!! danger "Never send the private key"
+    The private key does not leave your system. A JWK with the `d` field contains the private key: if you send it by mistake, generate a new pair.
+
+---
+
+## Step 2: Send us your data
+
+Send this data to your EUDIStack contact, or through [Support](../../support.en.md):
+
+| Data | Example | What for |
+|---|---|---|
+| Identifier of your organization: tax ID with the country prefix | `VATES-B12345678` | Your organization in the credential |
+| Legal name and country | `Example Company, S.A.`, `ES` | Your organization in the credential |
+| Name, email and certificate number of the representative who signs the sign-up | | Who is responsible for the credential |
+| Domain of the system that integrates | `https://hr.company.example` | Identifies your system in the tokens |
+| Public key in JWK | See step 1 | Binds the credential to your key |
+| What you will do: attestation types you will issue and delivery modes | `learcredential.employee.w3c.4` by `email` | Enable the types in your tenant |
+
+---
+
+## Step 3: Receive your credential
+
+We return to you:
+
+| What | Description |
+|---|---|
+| **Machine credential** | A JWT signed by EUDIStack, of type `learcredential.machine.w3c.3`. It contains nothing secret: it is only useful with your private key. Default validity: one year. |
+| **`client_id`** | The identifier of your system in the tokens, in the form `did:key:zDnae…`. It is derived from your public key and is also inside the credential, in `credentialSubject.mandate.mandatee.id`. |
+| **Your tenant address** | For example `https://sandbox.stg.eudistack.net` for the sandbox. |
+
+The credential has the **`Onboarding · Execute`** power in your tenant's domain. With it, your system acts as the administrator of your organization:
+
+- It issues attestations of the types enabled in your tenant for your organization.
+- It queries and revokes what your organization issued.
+
+Your system does not see or change what other organizations of the tenant issue.
+
+!!! warning "Use the W3C credential"
+    To request tokens, the machine credential must be `learcredential.machine.w3c.3`. With the SD-JWT version (`learcredential.machine.sd.1`), the Verifier responds `400 invalid_client`.
+
+---
+
+## Step 4: Store the key and the credential
+
+- Store the **private key** in a secrets manager (for example AWS Secrets Manager, Azure Key Vault or HashiCorp Vault). Never in the code, the repository or the logs.
+- Store the **credential** and the **`client_id`** with the system configuration.
+- Write down the expiry date of the credential and request a new one before it expires. The process is the same; you can reuse the key or generate a new one.
+- If the private key is compromised, tell us so that we revoke the credential.
+
+---
+
+## Next step
+
+With the key and the credential, your system can now [request an access token](authentication.en.md).

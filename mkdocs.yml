@@ -116,6 +116,18 @@ plugins:
             API de emisión: Issuance API
             API de consulta: Query API
             API de revocación: Revocation API
+            Emisor: Issuer
+            Preparar el acceso: Prepare access
+            Autenticación M2M: M2M authentication
+            SDK Java: Java SDK
+            Inicio rápido: Quickstart
+            Emitir y entregar: Issue and deliver
+            Consultar: Query
+            Revocar: Revoke
+            Catálogo de tipos: Type catalog
+            Verificador: Verifier
+            Verificar una presentación: Verify a presentation
+            Sandbox: Sandbox
             Referencia API: API Reference
             Referencia: Reference
             Glosario: Glossary
@@ -236,10 +248,26 @@ nav:
 
   - Developers:
       - developers/index.md
-      - Primeros pasos:
-          - developers/getting-started/index.md
-          - Sandbox: developers/getting-started/sandbox.md
-          - Tu primera integración: developers/getting-started/first-integration.md
+      - Emisor:
+          - developers/issuer/index.md
+          - Preparar el acceso: developers/issuer/access.md
+          - Autenticación M2M: developers/issuer/authentication.md
+          - SDK Java: developers/guides/verifier-m2m-sdk-java.md
+          - Inicio rápido: developers/issuer/quickstart.md
+          - Emitir y entregar: developers/guides/issuance-api.md
+          - Consultar: developers/guides/query-api.md
+          - Revocar: developers/guides/revocation-api.md
+          - Catálogo de tipos: developers/issuer/catalog.md
+          - Referencia API: developers/api-reference/issuer.md
+      - Verificador:
+          - OIDC IdP (login con credencial): developers/guides/oidc-idp.md
+          - SSO entre aplicaciones: developers/guides/sso-multi-app.md
+          - SCIM Provisioning: developers/guides/scim-provisioning.md
+          - Verificar una presentación: developers/getting-started/first-integration.md
+          - Referencia API: developers/api-reference/verifier.md
+      - Wallet:
+          - Referencia API: developers/api-reference/wallet-ebw.md
+      - Sandbox: developers/getting-started/sandbox.md
       - Conceptos:
           - developers/concepts/index.md
           - OID4VCI: developers/concepts/oid4vci.md
@@ -247,20 +275,6 @@ nav:
           - SD-JWT VC: developers/concepts/sd-jwt-vc.md
           - DPoP & PKCE: developers/concepts/dpop-pkce.md
           - Multi-tenant: developers/concepts/multi-tenant.md
-      - Guías:
-          - developers/guides/index.md
-          - OIDC IdP (login con credencial): developers/guides/oidc-idp.md
-          - SSO entre aplicaciones: developers/guides/sso-multi-app.md
-          - SCIM Provisioning: developers/guides/scim-provisioning.md
-          - API de emisión: developers/guides/issuance-api.md
-          - API de consulta: developers/guides/query-api.md
-          - API de revocación: developers/guides/revocation-api.md
-          - SDK Java - Autenticación M2M: developers/guides/verifier-m2m-sdk-java.md
-      - Referencia API:
-          - developers/api-reference/index.md
-          - Issuer API: developers/api-reference/issuer.md
-          - Verifier API: developers/api-reference/verifier.md
-          - Wallet (EBW) API: developers/api-reference/wallet-ebw.md
       - Solución de problemas: developers/troubleshooting.md
 
   - Referencia:
