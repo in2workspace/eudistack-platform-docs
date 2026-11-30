@@ -80,7 +80,7 @@ flowchart LR
 |---|---|
 | Header | The same as the presentation header |
 | `iss`, `sub` | Your `client_id` |
-| `aud` | The address of your tenant's Verifier, exactly: `https://<tenant>.<environment>.eudistack.net/verifier` |
+| `aud` | The address of your tenant's Verifier, exactly: `https://<tenant>.eudistack.net/verifier` |
 | `iat`, `exp` | Now and now + 2 minutes |
 | `jti` | A new UUID on each request. |
 | `vp_token` | The presentation from point 1 encoded in **standard Base64** (with `=` padding), not in base64url |
@@ -161,7 +161,7 @@ python get_token.py https://sandbox.stg.eudistack.net private-key.pem credential
 
 ## The tenant
 
-The Verifier derives the tenant from the address you call (`sandbox` in `sandbox.stg.eudistack.net`) and compares it with the domain of your credential's power. If they do not match, you get no token. Always call the Verifier and the Issuer of **your** tenant, and do not send a tenant header.
+The Verifier derives the tenant from the address you call: `sandbox` in `sandbox.stg.eudistack.net`. Then it compares it with the domain of your credential's power. If they do not match, you get no token. Always call the Verifier and the Issuer of **your** tenant, and do not send a tenant header.
 
 ---
 

@@ -59,7 +59,7 @@ Not all types accept all modes. The [catalog](../issuer/catalog.en.md) says whic
 
 ### Open the offer in a specific wallet
 
-With `ui`, the API returns the `credential_offer_uri` with the `openid-credential-offer://` scheme. The holder's device opens it with whatever wallet is registered for that scheme, and if there is none the link does nothing. If you want a specific wallet to open the offer, for example the EUDIStack web wallet, replace the start of the link with the address where that wallet receives offers and keep the rest as is:
+With `ui`, the API returns the `credential_offer_uri` with the `openid-credential-offer://` scheme. The holder's device opens it with the wallet registered for that scheme. If there is none, the link does nothing. To open the offer in a specific wallet, for example the EUDIStack web wallet, replace the start of the link. Put the address where that wallet receives offers and keep the rest as is:
 
 | | Link |
 |---|---|
@@ -68,7 +68,7 @@ With `ui`, the API returns the `credential_offer_uri` with the `openid-credentia
 
 - Replace only `openid-credential-offer://`. Keep the `?credential_offer_uri=…` query as is: it is already encoded and must not be encoded again.
 - If you build the link from the decoded `credential_offer_uri` value, encode it exactly once.
-- The EUDIStack web wallet receives offers at `https://<tenant>.<environment>.eudistack.net/wallet/protocol/callback`. If the holder is not signed in to the wallet, they are asked to sign in before the offer is shown.
+- The EUDIStack web wallet receives offers at `https://<tenant>.eudistack.net/wallet/protocol/callback`. If the holder is not signed in to the wallet, they are asked to sign in before the offer is shown.
 - For another wallet, use the address that wallet documents for receiving offers. OID4VCI 1.0 calls it `credential_offer_endpoint` and expects the wallet to publish it in its metadata.
 - The result is a regular `https` link: it works as a QR code, a button or in an email, and opens the web wallet even if the holder has no app installed.
 
@@ -103,7 +103,7 @@ Some types are bound to a key of the holder:
 - **Person types**, such as the employee: the wallet provides the key when it collects the attestation. Do not send `holder_key`. These types do not accept `direct`.
 - **Machine types** (`learcredential.machine.*`): always send the **public key** of the machine in `holder_key`, as a JWK (RFC 7517), whatever the mode. A machine has no wallet to provide its key.
 
-EUDIStack does not ask for proof that the holder controls the `holder_key` key. A key that includes the private part (`d`) is rejected with `invalid_holder_key`.
+EUDIStack does not ask for proof that the holder controls the `holder_key` key. If the key includes the private part (`d`), the API responds `invalid_holder_key`.
 
 ---
 
@@ -119,9 +119,9 @@ EUDIStack does not ask for proof that the holder controls the `holder_key` key. 
 | `delivery` | No | `email` (default), `ui` or `direct`. |
 | `grant_type` | No | Only with `email` and `ui`. See step 1. |
 | `holder_key` | Depends on the type | Public key of the holder in JWK. Required for machine types. |
-| `organization` | No | `organizationIdentifier` of another organization of your tenant that will own the attestation. Only for the tenant administrator. By default, the organization of your system. |
+| `organization` | No | `organizationIdentifier` of another organization of your tenant that will own the attestation. Only with the tenant power (`type: organization`, see [the power of your credential](../issuer/access.en.md#the-power-of-your-credential)); with the organization power, `403 insufficient_permission`. By default, the organization of your system. |
 
-Inside `payload` you can give `validFrom` and `validUntil` (ISO 8601) if your tenant's catalog allows you to set the validity of that type. If it does not allow it, they are ignored and the default validity of the type applies.
+Inside `payload` you can give `validFrom` and `validUntil` (ISO 8601) if your tenant's catalog allows you to set the validity of that type. If it does not allow it, EUDIStack ignores the dates and applies the default validity of the type.
 
 === "email"
 
@@ -220,15 +220,26 @@ A credential offer expires after 10 minutes. If the holder did not open it in ti
 | `email` | Confirmation that the new offer was sent to the holder's email. |
 | `ui` | The new `credential_offer_uri`, in the same form as in the issuance. |
 
-You can renew only while the process is a draft (`DRAFT`), that is, while the holder has not collected the attestation. In any other status, or if the mode is `direct`, it is rejected with 409 `offer_not_renewable`. A process that does not exist or that is outside your scope gets 404 `issuance_not_found`.
+You can renew only while the process is a draft (`DRAFT`), that is, while the holder has not collected the attestation. In any other status, or if the mode is `direct`, the API responds 409 `offer_not_renewable`. A process that does not exist or that is outside your scope gets 404 `issuance_not_found`.
 
 With `ui`, this lets you always show a valid offer: when the offer you show expires, request another one and replace the QR code. When the holder collects the attestation, renewal returns `offer_not_renewable`: stop renewing.
 
 ---
 
+## Know when the holder collects the attestation
+
+EUDIStack does not notify your system when the holder collects the attestation. To know it, query the status of the process with the [Query API](query-api.en.md) at regular intervals:
+
+- **Few pending processes**: request the [detail](query-api.en.md#issuance-detail) of each process in `DRAFT` every minute. Stop when it changes to `VALID`, `ISSUED` or `WITHDRAWN`.
+- **Many pending processes**: request the [listing](query-api.en.md#list-what-was-issued) every minute. It is sorted from the most recent change to the oldest. Go through the processes until the first one whose `updated` is older than your last read. Handle the ones that changed to `VALID` or `ISSUED`.
+
+While the process is in `DRAFT`, the offer expires after 10 minutes: [renew it](#renew-the-offer) if the holder still needs it. Adjust the frequency to the [volume limit](#errors): 300 requests per minute and organization.
+
+---
+
 ## Retries and idempotency
 
-Always send the `X-Idempotency-Key` header with a unique value for each issuance, for example a UUID generated when you prepare the request, and reuse it in the retries of that same issuance. This way you can retry after a network failure or a timeout without issuing twice.
+Always send the `X-Idempotency-Key` header with a unique value for each issuance, for example a new UUID. In the retries of that same issuance, send the same value. This way you can retry after a network failure or a timeout without issuing twice.
 
 | Situation | Behaviour |
 |---|---|
@@ -293,6 +304,14 @@ Errors are returned as `application/problem+json` (RFC 9457). Base your logic on
 
 ---
 
+## Next version
+
+This is defined but not deployed yet:
+
+- **`direct` for the types bound to the holder's wallet**, such as the employee. You will send the public key of the holder in `holder_key` and receive the signed attestation. Today these types respond `409 delivery_mode_not_eligible` with `direct`.
+
+---
+
 ## Full reference
 
-The full Issuance API contract, with all fields, responses and error codes, is in the [Issuer API reference](../api-reference/issuer.en.md#issuance-api).
+All the fields, responses and error codes of the Issuance API are in the [Issuer API reference](../api-reference/issuer.en.md#issuance-api).

@@ -26,7 +26,12 @@ EUDIStack is a multi-tenant SaaS platform to issue, custody and verify digital a
 
 ## Environments
 
-Test your integration in the [sandbox](getting-started/sandbox.en.md) before you move to your production tenant. Each tenant has its own addresses: `https://<tenant>.<environment>.eudistack.net`.
+Test your integration in the [sandbox](getting-started/sandbox.en.md) before you move to your production tenant. Each tenant has its own address:
+
+| Environment | Tenant address | Example |
+|---|---|---|
+| Test (`stg`) | `https://<tenant>.stg.eudistack.net` | `https://sandbox.stg.eudistack.net` |
+| Production | `https://<tenant>.eudistack.net` | `https://company.eudistack.net` |
 
 ## Something not working?
 

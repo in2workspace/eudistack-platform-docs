@@ -73,7 +73,7 @@ sequenceDiagram
 ```
 
 - Your system identifies itself with a **machine credential** that we issue to you when you sign up. There is no user, no password and no shared secret.
-- The **tenant** is your space in EUDIStack. It comes from the address: `https://<tenant>.<environment>.eudistack.net`. Do not send a tenant header.
+- The **tenant** is your space in EUDIStack. It comes from the address: `https://<tenant>.stg.eudistack.net` in the test environment and `https://<tenant>.eudistack.net` in production. Do not send a tenant header.
 - What you can do depends on the **powers** of your machine credential.
 - The wallet and the Issuer talk to each other with OpenID4VCI. Your system does not call those endpoints.
 
@@ -86,4 +86,4 @@ sequenceDiagram
 5. **Go to production** with the [API reference](../api-reference/issuer.en.md): errors, retries and rate limits.
 
 !!! info "What these pages describe"
-    These pages describe what works today in the test environment (`stg`). When a feature is defined but not deployed yet, the guide says so in its "Coming in later versions" section.
+    These pages describe what works today in the test environment (`stg`). When something is defined but not deployed yet, each guide explains how it will be in its "Next version" section.

@@ -58,7 +58,7 @@ python jwk.py clave-publica.pem
 
 ## Paso 2: Envíanos tus datos
 
-Envía a tu interlocutor de EUDIStack, o a través de [Soporte](../../support.md), estos datos:
+Envía estos datos a [support@eudistack.net](mailto:support@eudistack.net), o a tu interlocutor de EUDIStack si ya tienes uno:
 
 | Dato | Ejemplo | Para qué |
 |---|---|---|
@@ -68,6 +68,7 @@ Envía a tu interlocutor de EUDIStack, o a través de [Soporte](../../support.md
 | Dominio del sistema que se integra | `https://rrhh.empresa.example` | Identifica a tu sistema en los tokens |
 | Clave pública en JWK | Ver el paso 1 | Ata la credencial a tu clave |
 | Qué vas a hacer: tipos de atestación que emitirás y modos de entrega | `learcredential.employee.w3c.4` por `email` | Habilitar los tipos en tu tenant |
+| Para quién emitirá tu sistema: solo para tu organización, o para las organizaciones de tu tenant | Solo para la nuestra | Elegir el poder de la credencial (ver el paso 3) |
 
 ---
 
@@ -81,12 +82,18 @@ Te devolvemos:
 | **`client_id`** | El identificador de tu sistema en los tokens, de la forma `did:key:zDnae…`. Se deriva de tu clave pública y está también dentro de la credencial, en `credentialSubject.mandate.mandatee.id`. |
 | **Dirección de tu tenant** | Por ejemplo `https://sandbox.stg.eudistack.net` para el sandbox. |
 
-La credencial lleva el poder **`Onboarding · Execute`** en el dominio de tu tenant. Con él, tu sistema actúa como administrador de tu organización:
+### El poder de tu credencial
 
-- Emite atestaciones de los tipos habilitados en tu tenant para tu organización.
-- Consulta y revoca lo que ha emitido tu organización.
+Lo que tu sistema puede hacer lo decide el poder `Onboarding · Execute` de su credencial. Hay dos variantes, que se distinguen por el campo `type` del poder:
 
-Tu sistema no ve ni toca lo que emiten otras organizaciones del tenant.
+| Tu sistema es… | Poder | Qué puede hacer |
+|---|---|---|
+| **El sistema de una organización** dentro de un tenant. Es el caso habitual. | `{"type": "domain", "domain": "<tenant>", "function": "Onboarding", "action": ["Execute"]}` | Emite, consulta y revoca las atestaciones **de su organización**. No ve lo que emiten las demás organizaciones del tenant. |
+| **El sistema que gestiona el tenant** y emite para varias de sus organizaciones. | `{"type": "organization", "domain": "<tenant>", "function": "Onboarding", "action": ["Execute"]}` | Lo mismo en **todas las organizaciones del tenant**. Puede emitir para otra organización del tenant con el campo `organization` de la emisión, y conceder el poder de administrar una organización. |
+
+`<tenant>` es el nombre de tu tenant, por ejemplo `sandbox`. En los dos casos, el poder solo vale en ese tenant: el Verifier no da token si llamas a la dirección de otro tenant.
+
+Pide la segunda variante solo si tu sistema tiene que emitir en nombre de otras organizaciones. Da acceso a los datos de todo el tenant.
 
 !!! warning "Usa la credencial W3C"
     Para pedir tokens, la credencial de máquina tiene que ser `learcredential.machine.w3c.3`. Con la versión SD-JWT (`learcredential.machine.sd.1`), el Verifier responde `400 invalid_client`.

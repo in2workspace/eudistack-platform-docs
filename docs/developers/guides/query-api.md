@@ -11,9 +11,12 @@ Consulta desde tu backend lo que ha emitido tu organización: el detalle de una 
 
 ??? info "Requisitos previos"
     - Un `access_token` del Verifier, obtenido con tu credencial de máquina. Ver [Autenticación M2M](../issuer/authentication.md).
-    - El poder `Onboarding · Execute` en el dominio de tu tenant. Ves los procesos de emisión de tu organización; el administrador del tenant ve los de todo el tenant.
+    - El poder `Onboarding · Execute` de tu tenant. Con el poder de organización ves los procesos de tu organización; con el de tenant, los de todo el tenant. Ver [el poder de tu credencial](../issuer/access.md#el-poder-de-tu-credencial).
 
-Esta guía describe lo que la API hace hoy. Lo que llegará en próximas versiones está al final, en [Próximas versiones](#proximas-versiones).
+Esta guía describe lo que la API hace hoy. Al final, en [Próxima versión](#proxima-version), está cómo será.
+
+!!! warning "La forma de la respuesta va a cambiar"
+    En la próxima versión, el listado y el detalle cambian el nombre de varios campos, por ejemplo `procedure_id` pasa a `id` y `lifeCycleStatus` a `life_cycle_status`. Es un cambio incompatible. Si programas hoy contra esta API, lee la respuesta en un solo punto de tu código. Así la adaptas con poco esfuerzo. Ver [Próxima versión](#proxima-version).
 
 ---
 
@@ -72,7 +75,7 @@ Un proceso que no existe y uno que está fuera de tu ámbito reciben la misma re
 Devuelve **todos** los procesos de emisión de tu ámbito en una sola respuesta, del cambio más reciente al más antiguo y en todos los estados. El listado no incluye los datos de la atestación: para verlos, pide el detalle.
 
 !!! warning "Sin filtros ni paginación"
-    El listado no admite parámetros. Si envías alguno, por ejemplo `limit`, `status` o un identificador de la persona, se ignora y recibes igualmente todo tu ámbito. No trates esa respuesta como un resultado filtrado. Para un proceso concreto, pide su detalle con el identificador que guardaste al emitir.
+    El listado no admite parámetros. Si envías alguno, por ejemplo `limit`, `status` o un identificador de la persona, la API lo ignora. Recibes igualmente todo tu ámbito. No trates esa respuesta como un resultado filtrado. Para un proceso concreto, pide su detalle con el identificador que guardaste al emitir.
 
 ```json
 {
@@ -125,13 +128,85 @@ Los errores se devuelven como `application/problem+json` (RFC 9457). Programa tu
 
 ---
 
-## Próximas versiones
+## Próxima versión
 
-Estas funciones están definidas pero aún no desplegadas. No construyas sobre ellas hasta que esta guía las describa como disponibles:
+Esto es lo que está definido para la próxima versión de la API. Aún no está desplegado: no lo uses hasta que esta guía lo describa como disponible.
 
-- **Filtros y paginación del listado**: por estado del ciclo de vida (`life_cycle_status`) y por tipo de atestación, con `limit` y `cursor`.
-- **Búsqueda por un identificador de la persona**, como el DNI o el número de colegiado, y **búsqueda por nombre**. Será una petición `POST` con el identificador en el **cuerpo**, nunca en la URL.
-- **Más campos** en el listado y en el detalle.
+### Listado con filtros y paginación
+
+`GET /issuer/api/v1/issuances?life_cycle_status=VALID,REVOKED&credential_configuration_id=learcredential.employee.w3c.4&limit=50`
+
+| Parámetro | Descripción |
+|---|---|
+| `life_cycle_status` | Uno o varios estados, separados por comas. |
+| `credential_configuration_id` | Solo un tipo de atestación. |
+| `limit` | Resultados por página, de 1 a 200. Por defecto, 50. |
+| `cursor` | Valor de `next_cursor` de la página anterior. |
+
+Para recorrer todo el listado, repite la petición con `cursor` igual al `next_cursor` recibido hasta que valga `null`.
+
+### Búsqueda por la persona
+
+`POST /issuer/api/v1/issuances/search`
+
+El dato de la persona va en el **cuerpo**, nunca en la URL. Una petición lleva un identificador o un nombre, nunca los dos:
+
+=== "Por identificador"
+
+    ```json
+    { "identifier_type": "dni", "identifier": "12345678Z", "life_cycle_status": ["VALID"] }
+    ```
+
+    `identifier_type` es un **identificador de búsqueda** que declara el catálogo de tu tenant para un tipo, por ejemplo `dni` o `colegiado`. La coincidencia es exacta. EUDIStack no guarda el valor en claro: compara una huella del valor.
+
+=== "Por nombre"
+
+    ```json
+    { "subject": "garcia" }
+    ```
+
+    Busca el texto en el nombre del titular, sin distinguir mayúsculas ni acentos. Mínimo 3 caracteres.
+
+La búsqueda admite los mismos filtros y la misma paginación que el listado. Tiene un límite de volumen más bajo, porque busca datos personales.
+
+### Nueva forma de la respuesta
+
+El listado y la búsqueda devuelven `issuances` y `next_cursor`. El detalle devuelve los mismos campos que el listado y, además, `credential`:
+
+```json
+{
+  "issuances": [
+    {
+      "id": "0b6f1d2e-8c4a-4b1f-9e2d-7a5c3f8e1b90",
+      "organization_identifier": "VATES-B12345678",
+      "credential_configuration_id": "learcredential.employee.w3c.4",
+      "credential_format": "jwt_vc_json",
+      "life_cycle_status": "VALID",
+      "subject": "María García López",
+      "email": "maria.garcia@empresa.example",
+      "delivery": "email",
+      "valid_from": "2026-10-01T09:12:44Z",
+      "valid_until": "2027-10-01T09:12:44Z",
+      "created": "2026-10-01T09:10:02Z",
+      "created_by": "sistema-rrhh@empresa.example",
+      "updated": "2026-10-01T09:12:44Z"
+    }
+  ],
+  "next_cursor": null
+}
+```
+
+| Hoy | Próxima versión |
+|---|---|
+| `credential_procedures[].credential_procedure` | `issuances[]` |
+| `procedure_id` | `id` |
+| `credential_type` (listado) | `credential_configuration_id` |
+| `status` (listado), `lifeCycleStatus` (detalle) | `life_cycle_status` |
+| `created_at` | `created` |
+| `expires_at` | `valid_until` |
+| — | `next_cursor`, `credential_format`, `email`, `delivery`, `valid_from`, `created_by` |
+
+`updated` pasa a ser la fecha de creación o del último cambio de estado.
 
 ---
 

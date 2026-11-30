@@ -26,7 +26,12 @@ EUDIStack es una plataforma SaaS multi-tenant para emitir, custodiar y verificar
 
 ## Entornos
 
-Pruebas tu integración en el [sandbox](getting-started/sandbox.md) antes de pasar a tu tenant de producción. Cada tenant tiene sus propias direcciones: `https://<tenant>.<entorno>.eudistack.net`.
+Prueba tu integración en el [sandbox](getting-started/sandbox.md) antes de pasar a tu tenant de producción. Cada tenant tiene su propia dirección:
+
+| Entorno | Dirección del tenant | Ejemplo |
+|---|---|---|
+| Pruebas (`stg`) | `https://<tenant>.stg.eudistack.net` | `https://sandbox.stg.eudistack.net` |
+| Producción | `https://<tenant>.eudistack.net` | `https://empresa.eudistack.net` |
 
 ## ¿Algo no funciona?
 

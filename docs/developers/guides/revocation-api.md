@@ -11,7 +11,7 @@ Revoca desde tu backend una atestación que emitió tu organización, antes de q
 
 ??? info "Requisitos previos"
     - Un `access_token` del Verifier, obtenido con tu credencial de máquina. Ver [Autenticación M2M](../issuer/authentication.md).
-    - El poder `Onboarding · Execute` en el dominio de tu tenant. Revocas las atestaciones de tu organización; el administrador del tenant, las de todo el tenant.
+    - El poder `Onboarding · Execute` de tu tenant. Con el poder de organización revocas las atestaciones de tu organización; con el de tenant, las de todo el tenant. Ver [el poder de tu credencial](../issuer/access.md#el-poder-de-tu-credencial).
     - El identificador del proceso de emisión de la atestación: el que devolvió la emisión en `Location`, o el `procedure_id` que te da la [API de consulta](query-api.md).
 
 ---
@@ -63,7 +63,7 @@ HTTP/1.1 204 No Content
 
 La respuesta no lleva cuerpo. Si consultas el [detalle](query-api.md#detalle-de-una-emision), el proceso está en `REVOKED`.
 
-Guarda el identificador que devuelve la emisión en `Location`: es la forma de revocar después. Si no lo tienes, localízalo en el [listado de la API de consulta](query-api.md#listar-lo-emitido), que hoy devuelve todo tu ámbito sin filtros, y revoca solo los procesos en estado `VALID`.
+Guarda el identificador que devuelve la emisión en `Location`: es la forma de revocar después. Si no lo tienes, búscalo en el [listado de la API de consulta](query-api.md#listar-lo-emitido). Hoy el listado devuelve todo tu ámbito, sin filtros. Revoca solo los procesos en estado `VALID`.
 
 ---
 

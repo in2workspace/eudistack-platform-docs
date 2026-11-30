@@ -23,6 +23,6 @@ The EUDIStack public APIs are organized by service. Each one is exposed through 
 ??? info "Conventions that apply to all endpoints"
 
     - **Authentication**: `Authorization: Bearer <access_token>`. For systems, the Verifier issues the token with the `client_credentials` grant and the machine credential (see [M2M authentication](../issuer/authentication.en.md)).
-    - **Tenant**: derived from the address, `https://<tenant>.<environment>.eudistack.net`. Do not send a tenant header.
+    - **Tenant**: EUDIStack derives it from the address: `https://<tenant>.eudistack.net` in production and `https://<tenant>.stg.eudistack.net` in the test environment. Do not send a tenant header.
     - **Errors**: `application/problem+json` (RFC 9457). Base your logic on `type`.
     - **Versioning**: in the path (`/api/v1/...`). A breaking change increments the version.

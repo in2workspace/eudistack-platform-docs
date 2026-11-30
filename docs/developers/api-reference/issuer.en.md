@@ -9,7 +9,7 @@ The EUDIStack issuer APIs for the systems that integrate with it: issue attestat
 
 | | |
 |---|---|
-| Base address | `https://<tenant>.<environment>.eudistack.net/issuer`, for example `https://sandbox.stg.eudistack.net/issuer`. Contract paths are relative to it. |
+| Base address | `https://<tenant>.eudistack.net/issuer` in production and `https://<tenant>.stg.eudistack.net/issuer` in the test environment, for example `https://sandbox.stg.eudistack.net/issuer`. Contract paths are relative to it. |
 | Authentication | `Authorization: Bearer <access_token>`. Your tenant's Verifier issues the token to your system, authenticated with its machine credential (see [M2M authentication](../issuer/authentication.en.md)). Status lists need no authentication. |
 | Tenant | Derived from the address. Do not send a tenant header. |
 | Authorization | Decided by the powers of the credential you authenticate with. |
@@ -70,5 +70,5 @@ The contracts describe what is deployed in the `stg` environment.
 The endpoints that the wallet uses to collect the attestation (offer, authorization, token, nonce, credential and notification) follow [OpenID4VCI 1.0](https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html). An integrating system does not call them. The exact addresses of each tenant are published in the issuer metadata:
 
 ```text
-https://<tenant>.<environment>.eudistack.net/.well-known/openid-credential-issuer/issuer
+https://<tenant>.eudistack.net/.well-known/openid-credential-issuer/issuer
 ```
