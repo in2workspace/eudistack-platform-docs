@@ -22,7 +22,7 @@ Recipes for concrete use cases. Each guide assumes you are already familiar with
 
 -   :material-magnify: [**Query API**](query-api.en.md)
 
-    Query what was issued: the detail of an issuance, the listing and the search by a person data item, such as a national ID.
+    Query what was issued: the detail of an issuance and the listing.
 
 -   :material-cancel: [**Revocation API**](revocation-api.en.md)
 
