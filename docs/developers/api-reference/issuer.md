@@ -20,7 +20,7 @@ APIs del emisor de EUDIStack para los sistemas que se integran con él: emitir a
 | API | Para qué sirve | Estado |
 |---|---|---|
 | [Emisión](#api-de-emision) | Emitir una atestación y renovar su oferta mientras está en borrador. | Disponible, con partes **próximamente**: ver la [guía](../guides/issuance-api.md#estado-de-las-funciones). |
-| [Consulta](#api-de-consulta) | Ver el detalle de una emisión, listar lo emitido y buscar por un identificador de la persona. | El detalle está disponible. Listado con filtros y búsqueda: **próximamente**. |
+| [Consulta](#api-de-consulta) | Ver el detalle de una emisión y listar lo emitido. | Disponible. El listado aún no tiene filtros ni paginación. La búsqueda por la persona llegará en una próxima versión. |
 | [Revocación](#api-de-revocacion) | Revocar una atestación válida. | **Próximamente** para sistemas. |
 | [Listas de estado](#listas-de-estado) | Publicar el estado de revocación para los verificadores. | Disponible. |
 
@@ -38,8 +38,8 @@ Los contratos describen la versión completa de cada API. Lo marcado como próxi
 
 ## API de consulta
 
-!!! info "Próximamente"
-    De esta API, hoy solo está disponible el detalle de una emisión (`GET /api/v1/issuances/{id}`). El listado con filtros y paginación y la búsqueda por identificador llegarán en una próxima versión.
+!!! info "Listado sin filtros"
+    El listado devuelve todo tu ámbito en una sola respuesta e ignora cualquier parámetro. Los filtros, la paginación y la búsqueda por la persona llegarán en una próxima versión.
 
 [:material-book-open-variant: Guía de la API de consulta](../guides/query-api.md){ .md-button }
 [:material-download: Descargar OpenAPI](openapi/issuer-query.yaml){ .md-button download="issuer-query.yaml" }

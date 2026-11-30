@@ -64,7 +64,7 @@ Content-Type: application/json
 HTTP/1.1 204 No Content
 ```
 
-Si no conoces el identificador del proceso, búscalo con la [API de consulta](query-api.md#buscar-por-un-identificador-de-la-persona), filtrando por `status=VALID`, y revoca cada proceso que devuelva.
+Guarda el identificador que devuelve la emisión en `Location`: es la forma de revocar después. Si no lo tienes, localízalo en el [listado de la API de consulta](query-api.md#listar-lo-emitido), que hoy devuelve todo tu ámbito sin filtros, y revoca solo los procesos en estado `VALID`.
 
 ---
 

@@ -22,7 +22,7 @@ Recetas para casos de uso concretos. Cada guía asume que ya conoces los [concep
 
 -   :material-magnify: [**API de consulta**](query-api.md)
 
-    Consulta lo emitido: el detalle de una emisión, el listado y la búsqueda por un dato de la persona, como el DNI.
+    Consulta lo emitido: el detalle de una emisión y el listado.
 
 -   :material-cancel: [**API de revocación**](revocation-api.md)
 

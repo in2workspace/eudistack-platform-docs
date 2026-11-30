@@ -64,7 +64,7 @@ Content-Type: application/json
 HTTP/1.1 204 No Content
 ```
 
-If you do not know the process identifier, find it with the [Query API](query-api.en.md#search-by-a-person-identifier), filtering by `status=VALID`, and revoke each process it returns.
+Store the identifier the issuance returns in `Location`: it is how you revoke later. If you do not have it, find it in the [Query API listing](query-api.en.md#list-what-was-issued), which today returns your whole scope without filters, and revoke only the processes in `VALID` status.
 
 ---
 

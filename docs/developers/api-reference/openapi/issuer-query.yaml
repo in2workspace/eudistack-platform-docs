@@ -2,21 +2,17 @@ openapi: 3.1.0
 info:
   title: EUDIStack Issuer — Query API
   version: "1"
-  summary: List, search and read issuance processes.
+  summary: List and read issuance processes.
   description: |
     Query contract shared by operators and systems.
-    Lists the issuance processes within the requester's scope, searches them by a search
-    identifier of the person, and returns the detail of one.
+    Lists the issuance processes within the requester's scope and returns the detail of one.
     Errors follow the RFC 9457 problem details shape. `type` is an error code; the codes of each
     HTTP status are listed in its response.
 
-    **Availability.** This contract describes the complete API. Parts not deployed yet say
-    **Coming soon** or **Today** in their description and carry `x-availability: coming-soon` or
-    `x-availability: partial`. Do not build on them until they are available:
-    - Coming soon: the listing parameters (filters, search by identifier and pagination),
-      `next_cursor`, `unknown_identifier_type` and the volume limits.
-    - Partial: the listing (today every process in scope in one response), the fields of the
-      listing and the detail, the `404` error code, and errors as `application/problem+json`.
+    This contract describes what is deployed today. Listing filters, pagination and the search
+    by a person identifier or by name are defined but not deployed yet: they are not part of
+    this contract until they are available. The search will be a `POST` request with the
+    identifier in the body, never in the URL.
   contact:
     name: EUDIStack
     url: https://eudistack.net
@@ -40,94 +36,37 @@ paths:
     get:
       tags: [Query]
       operationId: listIssuances
-      summary: List or search issuance processes (partial)
-      x-availability: partial
+      summary: List the issuance processes in scope
       description: |
-        **Today** returns every issuance process in scope in one response and ignores the query
-        parameters: filters, search by identifier and pagination are coming soon.
+        Returns **every** issuance process within the requester's scope in one response, from the
+        most recent change to the oldest, in all states. The attestation data is not included; use
+        the detail for it.
 
-        Returns the issuance processes within the requester's scope, newest first, in all states
-        unless `status` is given. With `identifier_type` and `identifier`, returns the processes whose
-        attestation contains that value in that search identifier (exact match). The attestation data
-        is not included; use the detail for it.
-      parameters:
-        - name: status
-          in: query
-          required: false
-          x-availability: coming-soon
-          description: "One or more states, comma-separated. Active attestations are `VALID`. **Coming soon**: today ignored."
-          style: form
-          explode: false
-          schema:
-            type: array
-            items: { $ref: "#/components/schemas/Status" }
-        - name: credential_configuration_id
-          in: query
-          required: false
-          x-availability: coming-soon
-          description: "Attestation type. **Coming soon**: today ignored."
-          schema: { type: string, maxLength: 100 }
-        - name: identifier_type
-          in: query
-          required: false
-          x-availability: coming-soon
-          description: "Search identifier declared by a catalogue entry of the tenant, e.g. `dni` or `colegiado`. Required with `identifier`. **Coming soon**: today ignored."
-          schema: { type: string, maxLength: 50 }
-        - name: identifier
-          in: query
-          required: false
-          x-availability: coming-soon
-          description: "Value of the search identifier. Required with `identifier_type`. Never stored in the audit trail. **Coming soon**: today ignored."
-          schema: { type: string, maxLength: 100 }
-        - name: limit
-          in: query
-          required: false
-          x-availability: coming-soon
-          description: "Results per page. **Coming soon**: today ignored."
-          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
-        - name: cursor
-          in: query
-          required: false
-          x-availability: coming-soon
-          description: "Value of `next_cursor` from the previous page. **Coming soon**: today ignored."
-          schema: { type: string }
+        The listing accepts no query parameters. Any parameter sent (for example `limit`, `status`
+        or a person identifier) is ignored and the whole scope is returned: do not treat that
+        response as a filtered result.
       security:
         - bearer: []
       responses:
         "200":
-          description: The matching processes. An empty list when nothing matches.
+          description: The issuance processes in scope. An empty list when there are none.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/IssuanceList" }
               examples:
-                search:
-                  summary: Active attestations of a person by registration number
+                listing:
+                  summary: Issuance processes of the organization
                   value:
                     credential_procedures:
                       - credential_procedure:
                           procedure_id: 0b6f1d2e-8c4a-4b1f-9e2d-7a5c3f8e1b90
                           organization_identifier: VATES-B00000000
-                          credential_type: doctor.sd.1
-                          credential_format: dc+sd-jwt
+                          credential_type: learcredential.employee.w3c.4
                           status: VALID
                           subject: María García López
-                          email: maria.garcia@red-logistica.example
-                          delivery: email
-                          valid_from: "2026-10-01T09:12:44Z"
-                          valid_until: "2027-10-01T09:12:44Z"
-                          created: "2026-10-01T09:10:02Z"
-                          created_by: operador@red-logistica.example
+                          created_at: "2026-10-01T09:10:02Z"
+                          expires_at: "2027-10-01T09:12:44Z"
                           updated: "2026-10-01T09:12:44Z"
-                    next_cursor: null
-        "400":
-          description: |
-            The request is not valid. `type`:
-            - `BAD_REQUEST` — wrong parameter format, `identifier` without `identifier_type` or the other way round, or invalid cursor, with `violations`.
-            - `unknown_identifier_type` — no catalogue entry of the tenant declares that search identifier.
-              **Coming soon**, with the search by identifier.
-          content:
-            application/problem+json:
-              schema: { $ref: "#/components/schemas/Problem" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "429": { $ref: "#/components/responses/RateLimited" }
@@ -139,7 +78,7 @@ paths:
       operationId: getIssuance
       summary: Get the detail of an issuance process
       description: |
-        Returns the full issuance process, including the attestation data. Every access leaves a
+        Returns the issuance process, including the attestation data. Every access leaves a
         security audit record.
       parameters:
         - name: id
@@ -166,8 +105,6 @@ paths:
           description: |
             `type` `issuance_not_found`: the issuance process does not exist or is outside the
             requester's scope. Both cases get the same response.
-            **Today** the code is `credential_not_found`.
-          x-availability: partial
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -201,9 +138,8 @@ components:
           schema: { $ref: "#/components/schemas/Problem" }
     RateLimited:
       description: |
-        `type` `rate_limited`: the volume limit was exceeded. Retry after the time in `Retry-After`.
-        **Coming soon**: today queries have no volume limit.
-      x-availability: coming-soon
+        `type` `rate_limited`: the volume limit was exceeded (for systems, 300 requests per minute
+        and organization). Retry after the time in `Retry-After`.
       headers:
         Retry-After:
           description: Seconds to wait before retrying.
@@ -233,61 +169,33 @@ components:
             required: [credential_procedure]
             properties:
               credential_procedure: { $ref: "#/components/schemas/IssuanceSummary" }
-        next_cursor:
-          type: [string, "null"]
-          description: "Cursor of the next page, or null on the last page. **Coming soon**: not returned yet."
-          x-availability: coming-soon
 
     IssuanceSummary:
       type: object
-      description: |
-        Data of the issuance process, without the attestation data.
-        **Today** returns `procedure_id`, `organization_identifier`, `credential_type`, `status`,
-        `subject` and `updated`, plus `created_at` and `expires_at`, which will become `created` and
-        `valid_until`. The other fields are coming soon.
-      x-availability: partial
-      required: [procedure_id, organization_identifier, credential_type, status, updated]
+      description: Data of the issuance process, without the attestation data.
+      required: [procedure_id, credential_type, status, updated]
       properties:
         procedure_id: { type: string, format: uuid }
-        organization_identifier: { type: string }
+        organization_identifier: { type: string, description: Organization the process belongs to. }
         credential_type: { type: string, description: Attestation type (`credential_configuration_id`). }
-        credential_format: { type: string, examples: [dc+sd-jwt, jwt_vc_json] }
         status: { $ref: "#/components/schemas/Status" }
         subject: { type: string, description: "Holder, machine or real-world object the attestation refers to." }
-        email: { type: string, format: email, description: Holder email. }
-        delivery: { type: string, enum: [email, ui, direct] }
-        valid_from: { type: [string, "null"], format: date-time }
-        valid_until: { type: [string, "null"], format: date-time }
-        created: { type: string, format: date-time }
-        created_by: { type: string, description: Person or system that requested the issuance. }
-        updated: { type: string, format: date-time }
-        tenant: { type: string, description: Only in the platform administrator cross-tenant view. }
+        created_at: { type: string, format: date-time, description: Creation of the process. }
+        expires_at: { type: [string, "null"], format: date-time, description: End of the attestation validity. }
+        updated: { type: string, format: date-time, description: Last change of the process. }
 
     IssuanceDetail:
       type: object
-      description: |
-        The full issuance process, including the attestation data.
-        **Today** returns only `procedure_id`, `credential_configuration_id`, `lifeCycleStatus`,
-        `credential` and `email`. The other fields are coming soon.
-      x-availability: partial
+      description: The issuance process, including the attestation data.
       required: [procedure_id, credential_configuration_id, lifeCycleStatus, credential]
       properties:
         procedure_id: { type: string, format: uuid }
-        organization_identifier: { type: string }
         credential_configuration_id: { type: string, description: Attestation type. }
-        credential_format: { type: string }
         lifeCycleStatus: { $ref: "#/components/schemas/Status" }
-        subject: { type: string }
-        email: { type: string, format: email }
-        delivery: { type: string, enum: [email, ui, direct] }
-        valid_from: { type: [string, "null"], format: date-time }
-        valid_until: { type: [string, "null"], format: date-time }
-        created: { type: string, format: date-time }
-        created_by: { type: string }
-        updated: { type: string, format: date-time }
+        email: { type: string, format: email, description: Email of the holder, or of the person responsible for a machine attestation. }
         credential:
           type: object
-          description: Attestation data (the `payload` received at issuance).
+          description: Attestation data, including its validity dates.
 
     Problem:
       type: object
@@ -299,12 +207,3 @@ components:
         status: { type: integer }
         detail: { type: string }
         instance: { type: string, format: uri-reference }
-        violations:
-          type: array
-          description: Field-level violations, for data errors.
-          items:
-            type: object
-            required: [field, message]
-            properties:
-              field: { type: string }
-              message: { type: string }

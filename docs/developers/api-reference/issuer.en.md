@@ -20,7 +20,7 @@ The EUDIStack issuer APIs for the systems that integrate with it: issue attestat
 | API | What it is for | Status |
 |---|---|---|
 | [Issuance](#issuance-api) | Issue an attestation and renew its offer while it is a draft. | Available, with parts **coming soon**: see the [guide](../guides/issuance-api.en.md#feature-status). |
-| [Query](#query-api) | Get the detail of an issuance, list what was issued and search by a person identifier. | The detail is available. Filtered listing and search: **coming soon**. |
+| [Query](#query-api) | Get the detail of an issuance and list what was issued. | Available. The listing has no filters or pagination yet. Search by person will come in a later release. |
 | [Revocation](#revocation-api) | Revoke a valid attestation. | **Coming soon** for systems. |
 | [Status lists](#status-lists) | Publish the revocation status for verifiers. | Available. |
 
@@ -38,8 +38,8 @@ The contracts describe the full version of each API. What is marked coming soon 
 
 ## Query API
 
-!!! info "Coming soon"
-    Of this API, only the issuance detail (`GET /api/v1/issuances/{id}`) is available today. Filtered, paginated listing and search by identifier will come in a later release.
+!!! info "Listing without filters"
+    The listing returns your whole scope in one response and ignores any parameter. Filters, pagination and search by person will come in a later release.
 
 [:material-book-open-variant: Query API guide](../guides/query-api.en.md){ .md-button }
 [:material-download: Download OpenAPI](openapi/issuer-query.yaml){ .md-button download="issuer-query.yaml" }
