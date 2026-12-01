@@ -231,7 +231,7 @@ With `ui`, this lets you always show a valid offer: when the offer you show expi
 EUDIStack does not notify your system when the holder collects the attestation. To know it, query the status of the process with the [Query API](query-api.en.md) at regular intervals:
 
 - **Few pending processes**: request the [detail](query-api.en.md#issuance-detail) of each process in `DRAFT` every minute. Stop when it changes to `VALID`, `ISSUED` or `WITHDRAWN`.
-- **Many pending processes**: request the [listing](query-api.en.md#list-what-was-issued) every minute. It is sorted from the most recent change to the oldest. Go through the processes until the first one whose `updated` is older than your last read. Handle the ones that changed to `VALID` or `ISSUED`.
+- **Many pending processes**: request the [listing](query-api.en.md#list-what-was-issued) every minute with `life_cycle_status=VALID,ISSUED,WITHDRAWN`. It is sorted from the most recent change to the oldest. Go through the pages until the first process whose `updated` is older than your last read. Handle the processes you find before that point.
 
 While the process is in `DRAFT`, the offer expires after 10 minutes: [renew it](#renew-the-offer) if the holder still needs it. Adjust the frequency to the [volume limit](#errors): 300 requests per minute and organization.
 

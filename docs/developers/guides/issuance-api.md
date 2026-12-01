@@ -231,7 +231,7 @@ Con `ui`, esto te permite mostrar siempre una oferta vigente: cuando caduca la q
 EUDIStack no avisa a tu sistema cuando el titular recoge la atestación. Para saberlo, consulta el estado del proceso con la [API de consulta](query-api.md) cada cierto tiempo:
 
 - **Pocos procesos pendientes**: pide el [detalle](query-api.md#detalle-de-una-emision) de cada proceso en `DRAFT` cada minuto. Deja de preguntar cuando cambie a `VALID`, `ISSUED` o `WITHDRAWN`.
-- **Muchos procesos pendientes**: pide el [listado](query-api.md#listar-lo-emitido) cada minuto. Viene ordenado del cambio más reciente al más antiguo: recorre los procesos hasta el primero cuyo `updated` sea anterior a tu última lectura, y trata los que hayan pasado a `VALID` o `ISSUED`.
+- **Muchos procesos pendientes**: pide el [listado](query-api.md#listar-lo-emitido) cada minuto con `life_cycle_status=VALID,ISSUED,WITHDRAWN`. Viene ordenado del cambio más reciente al más antiguo. Recorre las páginas hasta el primer proceso cuyo `updated` sea anterior a tu última lectura. Trata los procesos que encuentres antes de ese punto.
 
 Mientras el proceso siga en `DRAFT`, recuerda que la oferta caduca a los 10 minutos: [renuévala](#renovar-la-oferta) si el titular aún la necesita. Ajusta la frecuencia al [límite de volumen](#errores): 300 peticiones por minuto y organización.
 

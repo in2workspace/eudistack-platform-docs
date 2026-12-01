@@ -20,7 +20,7 @@ The EUDIStack issuer APIs for the systems that integrate with it: issue attestat
 | API | What it is for | Status |
 |---|---|---|
 | [Issuance](#issuance-api) | Issue an attestation and renew its offer while it is a draft. | Available. `direct` with types bound to the holder's wallet: coming soon. |
-| [Query](#query-api) | Get the detail of an issuance and list what was issued. | Available. The listing has no filters or pagination yet. Search by person will come in a later version. |
+| [Query](#query-api) | List what was issued, search by the person and get the detail of an issuance. | Available. |
 | [Revocation](#revocation-api) | Revoke a valid attestation. | Available. |
 | [Status lists](#status-lists) | Publish the revocation status for verifiers. | Available. |
 
@@ -37,9 +37,6 @@ The contracts describe what is deployed in the `stg` environment.
 ---
 
 ## Query API
-
-!!! info "Listing without filters"
-    The listing returns your whole scope in one response and ignores any parameter. Filters, pagination and search by person will come in a later version.
 
 [:material-book-open-variant: Query API guide](../guides/query-api.en.md){ .md-button }
 [:material-download: Download OpenAPI](openapi/issuer-query.yaml){ .md-button download="issuer-query.yaml" }
