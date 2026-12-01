@@ -1,13 +1,19 @@
 # OIDC IdP — Login with a verifiable credential
 
-The EUDIStack Verifier is a standard OpenID Connect identity provider (IdP). Your application starts a normal OIDC login and the Verifier does the rest. It asks the user to present a verifiable credential from their EUDI wallet, verifies it and returns the verified attributes to your application in a signed ID Token. Your application never talks to the wallet.
+The EUDIStack Verifier is a standard OpenID Connect identity provider (IdP). Your application starts a normal OIDC login and the Verifier does the rest:
 
-This guide uses the **DoctorID** as its example: the professional credential of registered physicians, consumed by a platform such as an e-prescription platform. The flow is the same for any other credential; only the scope and the attributes change.
+- It asks the user to present a verifiable credential from their EUDI wallet.
+- It verifies the credential.
+- It returns the verified attributes to your application in a signed ID Token.
+
+Your application never talks to the wallet.
+
+This guide uses the **DoctorID** as its example. It is the professional credential of registered physicians. The example also includes a platform that consumes it, such as an e-prescription platform. The flow is the same for any other credential; only the scope and the attributes change.
 
 ??? tip "When to use this guide"
     Use this guide if:
 
-    - Your application already integrates an OIDC provider (Spring Security, Auth.js, NextAuth, a library certified by the OpenID Foundation…), or you have a corporate IAM (Keycloak, Entra ID) that supports external providers.
+    - Your application already integrates an OIDC provider (Spring Security, Auth.js, NextAuth, a library certified by the OpenID Foundation…). Or you have a corporate IAM (Keycloak, Entra ID) that supports external providers.
     - You want your users to sign in by presenting a verifiable credential (eIDAS 2.0), with no username or password.
     - You do not want to implement OID4VP in your backend.
 
@@ -35,12 +41,12 @@ Registration is not self-service. The EUDIStack team does it for each applicatio
 
 | Item | Example | What it is for |
 |---|---|---|
-| Application name | `E-prescription` | Identifies your client. It is sent to the physician's wallet in the credential request. |
+| Application name | `E-prescription` | Identifies your client. The Verifier sends it to the physician's wallet in the credential request. |
 | Client type | Confidential | See [Client types](#client-types). |
 | `redirect_uri` | `https://rx.example.com/oidc/callback` | Exact HTTPS address the user returns to with the code. You can give several. |
 | `post_logout_redirect_uri` | `https://rx.example.com/` | Where the user returns after [logout](#end-the-session). |
 | Public key URL (JWKS) | `https://rx.example.com/.well-known/jwks.json` | Confidential clients only. The Verifier uses it to check the signature of your `client_assertion`. |
-| Environment | Test | Production registration is requested separately, once testing is done. |
+| Environment | Test | You request production registration separately, once testing is done. |
 
 **2. Receive the registration reply.** The team sends you:
 
@@ -60,15 +66,15 @@ Registration is not self-service. The EUDIStack team does it for each applicatio
 | **Confidential** | Applications with their own server, and corporate IAMs (Keycloak, Entra ID…) | `private_key_jwt`: a JWT signed with `ES256` using your private key (RFC 7523) | Mandatory, `S256` |
 | **Public** | Applications with no server: SPA or mobile app | None (`none`) | Mandatory, `S256` |
 
-If you have a server, always choose a confidential client. The tokens stay on your server, and the exchange needs your private key on top of the PKCE verifier.
+If you have a server, always choose a confidential client. The tokens stay on your server, and the exchange needs your private key in addition to the PKCE verifier.
 
-A **corporate IAM** registers the Verifier as an external identity provider; for the Verifier it is just another confidential client. Your applications keep talking to your IAM, which governs their session. See [Keycloak as a broker](#keycloak-as-a-broker).
+A **corporate IAM** registers the Verifier as an external identity provider. For the Verifier, the IAM is one more confidential client. Your applications keep talking to your IAM, and the IAM governs their session. See [Keycloak as a broker](#keycloak-as-a-broker).
 
 ---
 
 ## The flow
 
-From your application's point of view this is the OpenID Connect Authorization Code flow with PKCE. What changes is what the user sees: instead of a form, the Verifier's login screen asks them to present their credential with their wallet. They scan a QR code if the wallet is on another device, or tap a button if it is on the same one.
+From your application's point of view this is the OpenID Connect Authorization Code flow with PKCE. What changes is what the user sees: instead of a form, the Verifier's login screen asks them to present their credential with their wallet. If the wallet is on another device, the user scans a QR code. If it is on the same device, the user taps a button.
 
 ```mermaid
 sequenceDiagram
@@ -91,7 +97,7 @@ sequenceDiagram
     Verifier-->>App: id_token, access_token and refresh_token
 ```
 
-The Verifier checks the credential when it is presented, before issuing the code. If it is revoked, expired or issued by an untrusted issuer, the login does not complete and your application receives no code.
+The Verifier checks the credential when the user presents it, before it issues the code. If the credential is revoked, expired or its issuer is not trusted, the login does not complete. Your application receives no code.
 
 ---
 
@@ -119,7 +125,7 @@ GET /verifier/oidc/authorize?
 | `scope` | `openid doctorid offline_access`. `openid` always; `doctorid` requests the DoctorID; `offline_access` is the standard Refresh Token scope: the Verifier delivers one today without it too, but request it so you do not depend on that. Only request scopes in your registration. |
 | `state` | A random value, **new for every login**. Store it in the browser session and check it on return. Up to 2048 characters. The Verifier rejects a `state` that is already in use. |
 | `nonce` | A random value, new for every login. It comes back in the ID Token: check it. |
-| `code_challenge` and `code_challenge_method` | PKCE: `BASE64URL(SHA-256(code_verifier))` and always `S256`. Mandatory for every client, confidential ones included. `plain` is rejected. |
+| `code_challenge` and `code_challenge_method` | PKCE: `BASE64URL(SHA-256(code_verifier))` and always `S256`. Mandatory for every client, confidential ones included. The Verifier rejects `plain`. |
 
 ---
 
@@ -136,7 +142,7 @@ Before exchanging the code:
 1. Check that `state` is the one you stored for this browser.
 2. Check that `iss` equals the `issuer` in the discovery document (RFC 9207). This detects mix-up attacks if you work with more than one provider.
 
-Exchange the code at the `token_endpoint` straight away: it is single use.
+Exchange the code at the `token_endpoint` as soon as possible: it is single use.
 
 === "Confidential client"
     ```http
@@ -152,7 +158,7 @@ Exchange the code at the `token_endpoint` straight away: it is single use.
     client_assertion=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJ4LTIwMjYifQ…
     ```
 
-    The `client_assertion` is a JWT signed with your private key using `ES256`, with your JWKS `kid` in the header:
+    The `client_assertion` is a JWT signed with your private key using `ES256`. Its header carries your JWKS `kid`:
 
     ```json
     {
@@ -165,7 +171,7 @@ Exchange the code at the `token_endpoint` straight away: it is single use.
     }
     ```
 
-    `aud` is the `issuer` from the discovery document; the `token_endpoint` is accepted too, which is what libraries such as Keycloak send by default. Use a new `jti` and a short expiry for every exchange.
+    `aud` is the `issuer` from the discovery document. The Verifier also accepts the `token_endpoint`, which libraries such as Keycloak send by default. Use a new `jti` and a short expiry for every exchange.
 
 === "Public client"
     ```http
@@ -193,17 +199,22 @@ The response carries the three tokens:
 
 **Validate the ID Token** before using it, as OpenID Connect Core §3.1.3.7 requires:
 
-- The signature, with the key from the discovery `jwks_uri` whose `kid` matches the header. Tokens are signed with **`ES256`** (EC P-256). If the `kid` is not among the keys you have stored, download the `jwks_uri` once more (at most once a minute, so that tokens with made-up `kid` values cannot make you download it endlessly); if it is still missing, reject the token.
-- `iss` equal to the discovery `issuer`, `aud` equal to your `client_id`, `exp` in the future, `iat` not in the future (allow a clock skew of a few seconds) and `nonce` equal to the one you sent.
+- The signature, with the key from the discovery `jwks_uri` whose `kid` matches the header. The Verifier signs the tokens with **`ES256`** (EC P-256). If the `kid` is not among the keys you have stored, download the `jwks_uri` once more. Do this at most once a minute: then tokens with made-up `kid` values cannot make you download it endlessly. If the `kid` is still missing, reject the token.
+- The claims:
+    - `iss`, equal to the discovery `issuer`.
+    - `aud`, equal to your `client_id`.
+    - `exp`, in the future.
+    - `iat`, not in the future. Allow a clock skew of a few seconds.
+    - `nonce`, equal to the one you sent.
 
 !!! warning "Configure `ES256` in your library"
-    The discovery document currently advertises `RS256` in `id_token_signing_alg_values_supported`, but tokens are signed with `ES256`. If your library takes the algorithm from the discovery document or defaults to `RS256` (Spring Security does, for example), set `ES256` explicitly for the ID Token.
+    The discovery document currently advertises `RS256` in `id_token_signing_alg_values_supported`, but the Verifier signs the tokens with `ES256`. Some libraries take the algorithm from the discovery document or use `RS256` by default (for example, Spring Security). If your library does this, set `ES256` explicitly for the ID Token.
 
 ---
 
 ## Step 3: Read the DoctorID attributes
 
-The ID Token carries the attributes the physician presented. `sub` is their **registration number** (número de colegiado). It is the same in every application of the tenant and does not change between logins, so use it as the user identifier in your application.
+The ID Token carries the attributes the physician presented. `sub` is their **registration number** (número de colegiado). It is the same in every application of the tenant and does not change between logins. Use it as the user identifier in your application.
 
 | Claim | Meaning | Type | ID Token | Access Token |
 |---|---|---|---|---|
@@ -267,22 +278,28 @@ Name, family name, registration number and speciality are always present. Medica
     }
     ```
 
-    The Access Token is a JWT signed with the same keys. Use it to call your own APIs: check the `ES256` signature with the `jwks_uri` key whose `kid` matches, `iss`, `aud`, `exp` and `iat` as for the ID Token, and also that `scope` contains `doctorid`. An API cannot check `nonce`. Both tokens have the same signature and the same `aud`, and the ID Token has no `scope`: without that check, your API would also accept an ID Token. `scope` carries the credential's scope, not every scope you requested.
+    The Access Token is a JWT signed with the same keys. Use it to call your own APIs. To validate it, check:
+
+    - The `ES256` signature, with the `jwks_uri` key whose `kid` matches.
+    - `iss`, `aud`, `exp` and `iat`, as for the ID Token.
+    - That `scope` contains `doctorid`.
+
+    An API cannot check `nonce`. Both tokens have the same signature and the same `aud`, and the ID Token has no `scope`: without that check, your API would also accept an ID Token. `scope` carries the credential's scope, not every scope you requested.
 
 The data in the examples is synthetic.
 
 !!! warning "Do not use `vc_json` or `vc`"
-    Today the ID Token carries the full credential in `vc_json`, and the Access Token in `vc`. **They will be removed**: the platform should only deliver the attributes, not the whole credential. Always read the claims in the table and do not depend on `vc_json` or `vc`.
+    Today the ID Token carries the full credential in `vc_json`, and the Access Token in `vc`. **The platform will remove them**: it should only deliver the attributes, not the whole credential. Always read the claims in the table and do not depend on `vc_json` or `vc`.
 
 !!! info "User info (`userinfo`)"
-    The discovery document publishes a `userinfo_endpoint`, but today it does not accept the Verifier's Access Tokens and answers `401`. Read the attributes from the ID Token, which carries all of those in the table. This guide will be updated when the endpoint is available.
+    The discovery document publishes a `userinfo_endpoint`, but today it does not accept the Verifier's Access Tokens and answers `401`. Read the attributes from the ID Token, which carries all of those in the table. We will update this guide when the endpoint is available.
 
 ### Assurance level: `acr` and `amr`
 
-Today the ID Token carries `acr` with the fixed value `"0"` and no `amr`. Do not use `acr` to decide the assurance level of the login. The DoctorID is always presented from the wallet, and the Verifier checks its signature, issuer, expiry and revocation before issuing the code.
+Today the ID Token carries `acr` with the fixed value `"0"` and no `amr`. Do not use `acr` to decide the assurance level of the login. The physician always presents the DoctorID from the wallet. The Verifier checks its signature, issuer, expiry and revocation before it issues the code.
 
 !!! info "Coming soon"
-    `acr` will carry the eIDAS level of assurance reached (`http://eidas.europa.eu/LoA/substantial` or `http://eidas.europa.eu/LoA/high`) and `amr` the authentication method, per RFC 8176. This guide will be updated once it is deployed.
+    `acr` will carry the eIDAS level of assurance reached (`http://eidas.europa.eu/LoA/substantial` or `http://eidas.europa.eu/LoA/high`). `amr` will carry the authentication method, per RFC 8176. We will update this guide when we deploy it.
 
 ---
 
@@ -308,8 +325,8 @@ Today the ID Token carries `acr` with the fixed value `"0"` and no `amr`. Do not
 Keep the physician's session for their working day with the Refresh Token. Each exchange returns an ID Token, an Access Token and **a new Refresh Token**. Always keep the latest one: the previous one stops working.
 
 !!! warning "You set the maximum session length"
-    - **No overall limit.** Each new Refresh Token lasts 12 hours from the refresh, so an application that keeps refreshing keeps the session open indefinitely. Set a maximum length in your application, for example the working day, and after it ask for a new login.
-    - **No new credential check.** A refresh reuses the DoctorID presented at login: it does not check again whether it has been revoked or whether the physician is still entitled to practise. `legally_entitled` and the other attributes are those of the login. Before a sensitive operation, such as signing a prescription, ask for a new login if the last one is old.
+    - **No overall limit.** Each new Refresh Token lasts 12 hours from the refresh. So an application that keeps refreshing keeps the session open indefinitely. Set a maximum length in your application, for example the working day. After that time, ask for a new login.
+    - **No new credential check.** A refresh reuses the DoctorID that the physician presented at login. It does not check again whether the DoctorID is revoked or whether the physician is still entitled to practise. `legally_entitled` and the other attributes are those of the login. Before a sensitive operation, such as signing a prescription, ask for a new login if the last one is old.
 
 ```http
 POST /verifier/oidc/token
@@ -322,12 +339,12 @@ client_assertion_type=urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-
 client_assertion=eyJhbGciOiJFUzI1NiIs…
 ```
 
-A public client leaves out `client_assertion_type` and `client_assertion`. The refreshed ID Token keeps the `auth_time` of the original login and carries no `nonce`. Nor does it carry `given_name`, `family_name` or `name`: read the name from `givenName` and `familyName`, which every ID Token has, or keep it from the login.
+A public client leaves out `client_assertion_type` and `client_assertion`. The refreshed ID Token keeps the `auth_time` of the original login and carries no `nonce`. It also does not carry `given_name`, `family_name` or `name`: read the name from `givenName` and `familyName`, which every ID Token has, or keep it from the login.
 
-A Refresh Token that has expired, has already been used or belongs to another client is rejected. On any response other than `200`, start a new login. Refresh Tokens are kept in the Verifier's memory: **a restart or deployment of the platform invalidates all of them** before the 12 hours. Your application must handle it like an expired one.
+The Verifier rejects a Refresh Token that has expired, was already used or belongs to another client. On any response other than `200`, start a new login. The Verifier keeps the Refresh Tokens in its memory: **a restart or deployment of the platform invalidates all of them** before the 12 hours. Your application must handle it like an expired one.
 
 !!! info "Revocation"
-    The discovery document publishes a `revocation_endpoint` (RFC 7009), but today it answers with an error (`401` to a public client, `403` to a confidential one) and does not invalidate Refresh Tokens. You do not need to call it: the error is not caused by your authentication. Nor does [logout](#end-the-session): a Refresh Token keeps working until it expires or is used. To end the session, do the logout and **delete the tokens in your application**.
+    The discovery document publishes a `revocation_endpoint` (RFC 7009), but today it answers with an error and does not invalidate Refresh Tokens. It answers `401` to a public client and `403` to a confidential one. You do not need to call it: your authentication is not the cause of the error. [Logout](#end-the-session) does not invalidate Refresh Tokens either: a Refresh Token keeps working until it expires or your application uses it. To end the session, do the logout and **delete the tokens in your application**.
 
 ### End the session
 
@@ -340,7 +357,7 @@ GET /verifier/oidc/logout?
   state=9c1e…
 ```
 
-The Verifier returns to your `post_logout_redirect_uri` with the `state`. Check that it is the one you sent, and delete the session and tokens in your application. Delete the tokens even if it does not return: logging out of your application does not depend on the Verifier.
+The Verifier returns to your `post_logout_redirect_uri` with the `state`. Check that it is the one you sent. Then delete the session and tokens in your application. Delete the tokens even if the Verifier does not return: logging out of your application does not depend on the Verifier.
 
 The request is a `GET`, so the `id_token_hint` travels in the URL. Do not record that full URL in your logs or your proxy's.
 
@@ -351,7 +368,7 @@ Your application does not share its session with the other applications of the t
 ## Keycloak as a broker
 
 !!! note "Tested configuration"
-    These steps have been tested end to end with Keycloak 26.4.0. With another version the option names may change: check them in the test environment before going to production.
+    We tested these steps end to end with Keycloak 26.4.0. With another version, the option names can change. Check them in the test environment before you go to production.
 
 If your applications already use Keycloak, register the Verifier as an external identity provider. For the Verifier, your Keycloak is a confidential client using `private_key_jwt`.
 
@@ -379,10 +396,10 @@ If your applications already use Keycloak, register the Verifier as an external 
     | Sync mode | *Force*, to update the attributes on every login |
     | Disable user info | On: the attributes arrive in the ID Token |
 
-4. **User profile.** In *Realm settings › User profile*, create the attributes `personal_administrative_number`, `medical_board`, `medical_speciality` and `legally_entitled`, and in their permissions let only the administrator edit them. This way the doctor cannot change them. Another option is to turn on *Unmanaged attributes* in *Realm settings › General* with *Only administrators can write*.
-5. **Attributes.** In the provider's *Mappers*, add an *Attribute Importer* for each of those four claims, with the same attribute name and *Sync mode override* on *Inherit*. This stores them on the Keycloak user.
+4. **User profile.** In *Realm settings › User profile*, create the attributes `personal_administrative_number`, `medical_board`, `medical_speciality` and `legally_entitled`. In their permissions, let only the administrator edit them. This way the physician cannot change them. Another option is to turn on *Unmanaged attributes* in *Realm settings › General* with *Only administrators can write*.
+5. **Attributes.** In the provider's *Mappers*, add an *Attribute Importer* for each of those four claims. Use the same attribute name and set *Sync mode override* to *Inherit*. This way Keycloak stores them on the user.
 6. **Username.** Add a *Username Template Importer* with the template `${ALIAS}.${CLAIM.sub}`. This way it does not clash with users from other providers.
-7. **First login.** So that a doctor's DoctorID is never linked to another account:
+7. **First login.** So that Keycloak never links a physician's DoctorID to another account:
 
     - Create a copy of the *first broker login* flow and select it as the provider's *First login flow override*.
     - In the copy, inside *User creation or linking*, disable *Handle Existing Account* and keep *Create User If Unique*.
@@ -390,7 +407,7 @@ If your applications already use Keycloak, register the Verifier as an external 
     - In *Realm settings › User registration › Default roles*, remove `manage-account`. Do not grant `manage-account` or `manage-account-links` any other way, for example through a group.
 
     !!! warning "Links after the first login"
-        With `manage-account`, an existing account can link a DoctorID from the account console or from another application of the realm. The account becomes the doctor's: their username and attributes, with the password and roles it already had. Disabling the account console does not prevent it. Without that role, the realm's users cannot change their details from the account console.
+        With `manage-account`, an existing account can link a DoctorID. It can do this from the account console or from another application of the realm. The account becomes the physician's: their username and attributes, with the password and roles it already had. Disabling the account console does not prevent it. Without that role, the realm's users cannot change their details from the account console.
 
 8. **First login form.** To create the user with no form:
 
@@ -400,7 +417,7 @@ If your applications already use Keycloak, register the Verifier as an external 
 9. **Attributes for your applications.** So that your applications receive the attributes in Keycloak's tokens:
 
     - In *Client scopes*, create a scope, for example `doctorid`.
-    - Add a *User Attribute* mapper per attribute, with the same name in *User Attribute* and *Token Claim Name*, and *Add to ID token* and *Add to access token* on:
+    - Add a *User Attribute* mapper per attribute. Use the same name in *User Attribute* and *Token Claim Name*. Turn on *Add to ID token* and *Add to access token*:
 
         | Attribute | Claim JSON Type | Multivalued |
         |---|---|---|
@@ -413,7 +430,7 @@ If your applications already use Keycloak, register the Verifier as an external 
 
     If a claim is missing, treat it as "unknown", not as `false`.
 
-10. **Login to your applications.** So that the only way in is the DoctorID:
+10. **Login to your applications.** So that users can only sign in with the DoctorID:
 
     - In *Authentication*, create a flow, for example `doctorid browser`, with a single *Identity Provider Redirector* step set to *Required*. In its configuration, set the provider's alias as *Default Identity Provider*.
     - In each application, in *Advanced › Authentication flow overrides*, select it as the *Browser Flow*.
@@ -421,23 +438,31 @@ If your applications already use Keycloak, register the Verifier as an external 
     - In each application's *Client scopes*, remove `offline_access`.
 
     !!! warning "If the realm has other identity providers"
-        The *Identity Provider Redirector* follows the `kc_idp_hint` parameter of the login request before the *Default Identity Provider*. If the realm has another enabled provider, whoever starts the login can pick it and get into your application without presenting the DoctorID. Their token does not carry the DoctorID attributes: treat a missing `legally_entitled` as "unknown", never as entitled.
+        The *Identity Provider Redirector* follows the `kc_idp_hint` parameter of the login request before the *Default Identity Provider*. If the realm has another enabled provider, the person who starts the login can select it. That person can then get into your application without presenting the DoctorID. Their token does not carry the DoctorID attributes: treat a missing `legally_entitled` as "unknown", never as entitled.
 
-11. **Identification in your applications.** Identify the doctor by your Keycloak's `sub` or by their `personal_administrative_number`, never by the username or the email. Check that the token's `azp` is your application's `client_id`.
+11. **Identification in your applications.** Identify the physician by your Keycloak's `sub` or by their `personal_administrative_number`. Never identify them by the username or the email. Check that the token's `azp` is your application's `client_id`.
 
 !!! warning "Before a sensitive operation"
-    When renewing with Keycloak's Refresh Token, the attributes are still those of the last login. Before signing a prescription, ask for a new login if the token's `auth_time` is old.
+    When you refresh with Keycloak's Refresh Token, the attributes are still those of the last login. Before signing a prescription, ask for a new login if the token's `auth_time` is old.
 
 To log out, use Keycloak's logout: it goes through the Verifier and back to your application.
 
 !!! warning "Logout that does not return to your application"
-    If the Verifier no longer holds the login session, for example after a restart, it rejects the logout and the browser does not return to your application: it ends on an error page. Clear your application's session before redirecting to Keycloak's logout.
+    If the Verifier no longer holds the login session (for example, after a restart), it rejects the logout. Then the browser does not return to your application: it ends on an error page. Delete your application's session before you redirect to Keycloak's logout.
 
 ---
 
 ## From the test environment to production
 
-1. **Testing.** Integrate against the test environment's discovery document with the test users from the registration reply. Check the login, the exchange, signature validation, reading the attributes, refreshing with the Refresh Token and logout.
+1. **Testing.** Integrate against the test environment's discovery document with the test users from the registration reply. Check these operations:
+
+    - The login.
+    - The exchange.
+    - Signature validation.
+    - Reading the attributes.
+    - Refreshing with the Refresh Token.
+    - Logout.
+
 2. **Production registration.** [Ask support](../../support.en.md) for production registration with your production addresses. You receive the production discovery document and the confirmation of your `client_id` in production. Tokens from the test environment do not work there.
 3. **Go-live.** Switch the discovery document in your configuration, and the `client_id` if we give you another one. Physicians sign in with their own DoctorID: the test users do not exist in production.
 
@@ -447,10 +472,10 @@ To log out, use Keycloak's logout: it goes through the Verifier and back to your
 
 | Situation | What happens | What to do |
 |---|---|---|
-| `redirect_uri` not in your registration | The Verifier does not return to your application: it shows its error page. | Use the exact registered address, or ask for it to be added. |
-| `client_id` that does not exist in the tenant | `403` with no redirect. | Check the `client_id` and that the discovery document belongs to the environment where it was registered. |
+| `redirect_uri` not in your registration | The Verifier does not return to your application: it shows its error page. | Use the exact registered address, or ask the EUDIStack team to add it. |
+| `client_id` that does not exist in the tenant | `403` with no redirect. | Check the `client_id` and that the discovery document belongs to the environment of your registration. |
 | Scope that does not exist | `403` with no redirect. | Request `openid doctorid offline_access`. |
-| Scope not in your registration | Not rejected today, but this is not guaranteed. | Only request the scopes in your registration. |
+| Scope not in your registration | The Verifier does not reject it today, but this is not guaranteed. | Only request the scopes in your registration. |
 | Repeated `state` | Verifier error page with `state already in use`. | Generate a new `state` for every login. |
 | `state` longer than 2048 characters | Your `redirect_uri` receives `error=invalid_request` with your `state`, without going through the login screen. | Use a shorter `state`. |
 | No PKCE, or `plain` | The authorization goes ahead, but the exchange answers `400 {"error":"invalid_grant"}`. | Always send `code_challenge` with `S256`, and its `code_verifier` in the exchange. |

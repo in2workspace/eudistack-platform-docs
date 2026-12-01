@@ -58,7 +58,7 @@ python jwk.py public-key.pem
 
 ## Step 2: Send us your data
 
-Send this data to your EUDIStack contact, or through [Support](../../support.en.md):
+Send this data to [support@eudistack.net](mailto:support@eudistack.net), or to your EUDIStack contact if you already have one:
 
 | Data | Example | What for |
 |---|---|---|
@@ -68,6 +68,7 @@ Send this data to your EUDIStack contact, or through [Support](../../support.en.
 | Domain of the system that integrates | `https://hr.company.example` | Identifies your system in the tokens |
 | Public key in JWK | See step 1 | Binds the credential to your key |
 | What you will do: attestation types you will issue and delivery modes | `learcredential.employee.w3c.4` by `email` | Enable the types in your tenant |
+| For whom your system will issue: only for your organization, or for the organizations of your tenant | Only for ours | Choose the power of the credential (see step 3) |
 
 ---
 
@@ -81,12 +82,18 @@ We return to you:
 | **`client_id`** | The identifier of your system in the tokens, in the form `did:key:zDnae…`. It is derived from your public key and is also inside the credential, in `credentialSubject.mandate.mandatee.id`. |
 | **Your tenant address** | For example `https://sandbox.stg.eudistack.net` for the sandbox. |
 
-The credential has the **`Onboarding · Execute`** power in your tenant's domain. With it, your system acts as the administrator of your organization:
+### The power of your credential
 
-- It issues attestations of the types enabled in your tenant for your organization.
-- It queries and revokes what your organization issued.
+The `Onboarding · Execute` power of the credential decides what your system can do. There are two variants. The `type` field of the power tells them apart:
 
-Your system does not see or change what other organizations of the tenant issue.
+| Your system is… | Power | What it can do |
+|---|---|---|
+| **The system of one organization** inside a tenant. This is the usual case. | `{"type": "domain", "domain": "<tenant>", "function": "Onboarding", "action": ["Execute"]}` | It issues, queries and revokes the attestations **of its organization**. It does not see what the other organizations of the tenant issue. |
+| **The system that manages the tenant** and issues for several of its organizations. | `{"type": "organization", "domain": "<tenant>", "function": "Onboarding", "action": ["Execute"]}` | The same in **all the organizations of the tenant**. It can issue for another organization of the tenant with the `organization` field of the issuance, and grant the power to administer an organization. |
+
+`<tenant>` is the name of your tenant, for example `sandbox`. In both cases, the power is valid only in that tenant: the Verifier gives no token if you call the address of another tenant.
+
+Ask for the second variant only if your system must issue on behalf of other organizations. It gives access to the data of the whole tenant.
 
 !!! warning "Use the W3C credential"
     To request tokens, the machine credential must be `learcredential.machine.w3c.3`. With the SD-JWT version (`learcredential.machine.sd.1`), the Verifier responds `400 invalid_client`.

@@ -11,9 +11,12 @@ Query from your backend what your organization has issued: the detail of an issu
 
 ??? info "Prerequisites"
     - An `access_token` from the Verifier, obtained with your machine credential. See [M2M authentication](../issuer/authentication.en.md).
-    - The `Onboarding · Execute` power in your tenant's domain. You see your organization's issuance processes; the tenant administrator sees the whole tenant.
+    - The `Onboarding · Execute` power of your tenant. With the organization power you see the processes of your organization; with the tenant power, those of the whole tenant. See [the power of your credential](../issuer/access.en.md#the-power-of-your-credential).
 
-This guide describes what the API does today. What comes in later versions is at the end, in [Coming in later versions](#coming-in-later-versions).
+This guide describes what the API does today. The end of the guide, in [Next version](#next-version), shows how it will be.
+
+!!! warning "The shape of the response will change"
+    In the next version, the listing and the detail change the name of several fields. For example, `procedure_id` changes to `id` and `lifeCycleStatus` to `life_cycle_status`. It is a breaking change. If you code against this API today, read the response in a single point of your code. Then you can adapt it with little effort. See [Next version](#next-version).
 
 ---
 
@@ -72,7 +75,7 @@ A process that does not exist and one outside your scope get the same response: 
 Returns **all** the issuance processes in your scope in a single response, from the most recent change to the oldest and in every status. The listing does not include the attestation data: to see it, request the detail.
 
 !!! warning "No filters or pagination"
-    The listing accepts no parameters. If you send any, for example `limit`, `status` or a person identifier, it is ignored and you still receive your whole scope. Do not treat that response as a filtered result. For a specific process, request its detail with the identifier you stored when issuing.
+    The listing accepts no parameters. If you send any, for example `limit`, `status` or a person identifier, the API ignores it. You still receive your whole scope. Do not treat that response as a filtered result. For a specific process, request its detail with the identifier you stored when issuing.
 
 ```json
 {
@@ -125,13 +128,85 @@ Errors are returned as `application/problem+json` (RFC 9457). Base your logic on
 
 ---
 
-## Coming in later versions
+## Next version
 
-These features are defined but not deployed yet. Do not build on them until this guide describes them as available:
+This is what is defined for the next version of the API. It is not deployed yet: do not use it until this guide describes it as available.
 
-- **Listing filters and pagination**: by life-cycle status (`life_cycle_status`) and by attestation type, with `limit` and `cursor`.
-- **Search by a person identifier**, such as a national ID or a registration number, and **search by name**. It will be a `POST` request with the identifier in the **body**, never in the URL.
-- **More fields** in the listing and the detail.
+### Listing with filters and pagination
+
+`GET /issuer/api/v1/issuances?life_cycle_status=VALID,REVOKED&credential_configuration_id=learcredential.employee.w3c.4&limit=50`
+
+| Parameter | Description |
+|---|---|
+| `life_cycle_status` | One or more statuses, separated by commas. |
+| `credential_configuration_id` | Only one attestation type. |
+| `limit` | Results per page, from 1 to 200. By default, 50. |
+| `cursor` | Value of `next_cursor` from the previous page. |
+
+To go through the whole listing, repeat the request with `cursor` equal to the `next_cursor` you received. Stop when it is `null`.
+
+### Search by the person
+
+`POST /issuer/api/v1/issuances/search`
+
+The person data goes in the **body**, never in the URL. A request contains an identifier or a name, never both:
+
+=== "By identifier"
+
+    ```json
+    { "identifier_type": "dni", "identifier": "12345678Z", "life_cycle_status": ["VALID"] }
+    ```
+
+    `identifier_type` is a **search identifier** that your tenant's catalog declares for a type, for example `dni` or `colegiado`. The match is exact. EUDIStack does not store the value in clear text: it compares a hash of the value.
+
+=== "By name"
+
+    ```json
+    { "subject": "garcia" }
+    ```
+
+    It searches the text in the holder name, and ignores case and accents. Minimum 3 characters.
+
+The search accepts the same filters and the same pagination as the listing. It has a lower volume limit, because it searches personal data.
+
+### New shape of the response
+
+The listing and the search return `issuances` and `next_cursor`. The detail returns the same fields as the listing, and also `credential`:
+
+```json
+{
+  "issuances": [
+    {
+      "id": "0b6f1d2e-8c4a-4b1f-9e2d-7a5c3f8e1b90",
+      "organization_identifier": "VATES-B12345678",
+      "credential_configuration_id": "learcredential.employee.w3c.4",
+      "credential_format": "jwt_vc_json",
+      "life_cycle_status": "VALID",
+      "subject": "María García López",
+      "email": "maria.garcia@company.example",
+      "delivery": "email",
+      "valid_from": "2026-10-01T09:12:44Z",
+      "valid_until": "2027-10-01T09:12:44Z",
+      "created": "2026-10-01T09:10:02Z",
+      "created_by": "hr-system@company.example",
+      "updated": "2026-10-01T09:12:44Z"
+    }
+  ],
+  "next_cursor": null
+}
+```
+
+| Today | Next version |
+|---|---|
+| `credential_procedures[].credential_procedure` | `issuances[]` |
+| `procedure_id` | `id` |
+| `credential_type` (listing) | `credential_configuration_id` |
+| `status` (listing), `lifeCycleStatus` (detail) | `life_cycle_status` |
+| `created_at` | `created` |
+| `expires_at` | `valid_until` |
+| — | `next_cursor`, `credential_format`, `email`, `delivery`, `valid_from`, `created_by` |
+
+`updated` becomes the date of creation or of the last status change.
 
 ---
 

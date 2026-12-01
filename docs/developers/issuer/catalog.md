@@ -4,18 +4,18 @@ Cada tenant tiene un **catálogo** con los tipos de atestación que puede emitir
 
 ## Qué tipos tiene tu tenant
 
-Los tipos habilitados en tu tenant se publican en los metadatos del Emisor, que no requieren autenticación:
+El Emisor publica los tipos habilitados en tu tenant en sus metadatos. No hace falta autenticación:
 
 ```bash
 curl -s https://sandbox.stg.eudistack.net/.well-known/openid-credential-issuer/issuer \
   | jq '.credential_configurations_supported | keys'
 ```
 
-Si necesitas un tipo que no aparece, pídelo a tu interlocutor de EUDIStack. Un tipo no habilitado se rechaza con `400 unsupported_credential_type`.
+Si necesitas un tipo que no aparece, pídelo a tu interlocutor de EUDIStack. Si el tipo no está habilitado, la API responde `400 unsupported_credential_type`.
 
 ## Resumen
 
-El catálogo de tu tenant puede limitar los modos de entrega de un tipo. Un modo no admitido se rechaza con `409 delivery_mode_not_eligible`.
+El catálogo de tu tenant puede limitar los modos de entrega de un tipo. Si el modo no está admitido, la API responde `409 delivery_mode_not_eligible`.
 
 | `credential_configuration_id` | Qué es | Formato | Modos de entrega | Vigencia por defecto |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ El catálogo de tu tenant puede limitar los modos de entrega de un tipo. Un modo
 - **Máquina**: queda ligada a la clave pública que envías en `holder_key`. `holder_key` es **obligatorio en los tres modos**, porque una máquina no tiene wallet que aporte su clave.
 - **Certificación de producto**: no queda ligada a ninguna clave. Para emitirla, tu credencial necesita el poder `Certification · Attest` en el dominio de tu tenant. Sin él, la respuesta es `403 insufficient_permission`.
 
-La vigencia empieza al emitir y dura los días por defecto del tipo. Las fechas `validFrom` y `validUntil` del `payload` solo se aplican si el catálogo de tu tenant permite fijarlas para ese tipo. Si no lo permite, se ignoran.
+La vigencia empieza al emitir y dura los días por defecto del tipo. EUDIStack solo aplica las fechas `validFrom` y `validUntil` del `payload` si el catálogo de tu tenant permite fijarlas para ese tipo. Si no lo permite, las ignora.
 
 ---
 
@@ -73,7 +73,7 @@ La vigencia empieza al emitir y dura los días por defecto del tipo. Las fechas 
 }
 ```
 
-Con el poder `Onboarding · Execute` de tu credencial de máquina no puedes conceder los poderes `Onboarding · Execute` ni `Certification · Attest`: eso lo hace el administrador del tenant.
+Hay poderes que tu sistema no puede conceder. Con el poder de organización (`type: domain`, ver [el poder de tu credencial](access.md#el-poder-de-tu-credencial)) no puedes conceder `Onboarding · Execute` ni `Certification · Attest`. Con el poder de tenant (`type: organization`) puedes conceder los dos con `type: domain`, pero no `Onboarding · Execute` con `type: organization`.
 
 ---
 
@@ -152,7 +152,7 @@ En `email`, la dirección es la de la persona responsable de la máquina. EUDISt
 
 ## Si el `payload` no es válido
 
-Un `payload` que no cumple el esquema del tipo se rechaza con `400 payload_validation_error`. `violations` dice qué falta o qué sobra:
+Si el `payload` no cumple el esquema del tipo, la API responde `400 payload_validation_error`. `violations` dice qué falta o qué sobra:
 
 ```json
 {

@@ -28,7 +28,9 @@ internal SDD docs (which live in `eudistack-platform-dev/docs/`).
 
 ## Conventions
 
-- All public docs in **English** (audience is European-wide).
+- Every page exists in **Spanish** (`page.md`, default locale) and **English** (`page.en.md`, mkdocs-static-i18n suffix structure). A change to one language goes to the other in the same PR.
+- **As-Is and To-Be.** Developer guides and OpenAPI contracts describe what is deployed in `stg`. What is defined but not deployed goes in a closing "Próxima versión" / "Next version" section, never mixed into the steps. A coming breaking change gets a warning box at the top of the guide.
+- **Writing: ASD-STE100 at about 80%.** One instruction per sentence; instructions ≤ 20 words, descriptions ≤ 25; active voice ("la API responde…", not "se rechaza con…"); simple tenses; one word for one meaning.
 - Code examples must be tested and pinned to a version.
 - API references generated from OpenAPI specs in the backend repos when possible.
 - Screenshots: WebP preferred, captions mandatory, alt text for accessibility.

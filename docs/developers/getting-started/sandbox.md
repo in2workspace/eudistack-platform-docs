@@ -24,7 +24,7 @@ El acceso se da a cada sistema con una credencial de máquina del tenant `sandbo
 - **Para emitir, consultar o revocar**: sigue [Preparar el acceso](../issuer/access.md). Nos envías tu clave pública y los datos de tu organización, y te devolvemos tu credencial de máquina.
 - **Para iniciar sesión con una credencial (OIDC)**: tu aplicación se da de alta como cliente del Verifier. Ver [OIDC IdP](../guides/oidc-idp.md).
 
-Contacta con el equipo a través de la página de [soporte](../../support.md) e indica tu organización, tu caso de uso y qué quieres integrar.
+Escribe a [support@eudistack.net](mailto:support@eudistack.net) e indica tu organización, tu caso de uso y qué quieres integrar.
 
 ## Próximos pasos
 

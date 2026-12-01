@@ -15,13 +15,13 @@ flowchart LR
     A[Wallet / Client Application]
 
     A --> B[sandbox.stg.eudistack.net]
-    A --> C[dome-stg.eudistack.net]
+    A --> C[empresa.eudistack.net]
 
     B --> D[Shared Issuer Backend]
     C --> D
 
     D --> E[(Tenant: sandbox)]
-    D --> F[(Tenant: dome)]
+    D --> F[(Tenant: empresa)]
 ```
 
 ---
@@ -34,8 +34,8 @@ El tenant se resuelve automÃ¡ticamente a partir del **subdominio** de la peticiÃ
     | URL | Tenant resuelto |
     |---|---|
     | `sandbox.stg.eudistack.net` | `sandbox` |
-    | `dome-stg.eudistack.net` | `dome` |
-    | `kpmg-stg.eudistack.net` | `kpmg` |
+    | `empresa.stg.eudistack.net` | `empresa` |
+    | `empresa.eudistack.net` | `empresa` |
 
 ---
 

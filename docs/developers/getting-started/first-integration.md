@@ -53,7 +53,7 @@ Existen dos formas de obtener el resultado.
 
 === "Opción B: Polling"
 
-    Consulta el estado de la verificación por ID de sesión usando el endpoint de estado/resultado de verificación documentado en la referencia del Verifier.
+    Consulta el estado de la verificación con el ID de sesión. Usa el endpoint de resultado que describe la referencia del Verifier.
 
     No uses `GET /verifier/oid4vp/auth-request/{id}` para este paso: ese endpoint se utiliza para recuperar la presentation request JWT del Wallet, no para consultar el resultado de la verificación.
 

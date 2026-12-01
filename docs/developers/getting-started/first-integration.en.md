@@ -1,6 +1,6 @@
 # Verify a presentation (OID4VP)
 
-This guide shows how to ask a wallet to present a credential to the Verifier and how to get the result.
+This guide shows how to ask a wallet to present a credential to the Verifier. It also shows how to get the result.
 
 !!! info "To issue attestations"
     If you need to issue, query or revoke attestations, start with [Integrate with the Issuer](../issuer/index.en.md) and its [quickstart](../issuer/quickstart.en.md).
@@ -53,7 +53,7 @@ There are two ways to get the result.
 
 === "Option B: Polling"
 
-    Query the status of the verification by session ID with the verification status/result endpoint documented in the Verifier reference.
+    Query the status of the verification with the session ID. Use the result endpoint that the Verifier reference describes.
 
     Do not use `GET /verifier/oid4vp/auth-request/{id}` for this step: the wallet uses that endpoint to get the presentation request JWT, not to query the result of the verification.
 

@@ -20,13 +20,16 @@ info:
     name: Proprietary
     identifier: LicenseRef-Proprietary
 servers:
-  - url: https://{tenant}.{environment}.eudistack.net/issuer
-    description: Tenant endpoint.
+  - url: https://{tenant}.stg.eudistack.net/issuer
+    description: Tenant endpoint in the test environment (stg).
     variables:
       tenant:
         default: sandbox
-      environment:
-        default: stg
+  - url: https://{tenant}.eudistack.net/issuer
+    description: Tenant endpoint in production.
+    variables:
+      tenant:
+        default: sandbox
 tags:
   - name: Query
     description: Query of issuance processes.

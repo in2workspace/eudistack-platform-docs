@@ -24,7 +24,7 @@ Access is given to each system with a machine credential of the `sandbox` tenant
 - **To issue, query or revoke**: follow [Prepare access](../issuer/access.en.md). You send us your public key and the data of your organization, and we return your machine credential.
 - **To log in with a credential (OIDC)**: your application signs up as a client of the Verifier. See [OIDC IdP](../guides/oidc-idp.en.md).
 
-Contact the team through the [support](../../support.en.md) page and give your organization, your use case and what you want to integrate.
+Write to [support@eudistack.net](mailto:support@eudistack.net) and give your organization, your use case and what you want to integrate.
 
 ## Next steps
 

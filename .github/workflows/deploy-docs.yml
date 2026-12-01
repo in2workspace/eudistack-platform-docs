@@ -47,6 +47,7 @@ jobs:
         with:
           args: >
             --verbose --no-progress
+            --accept '100..=103,200..=299,429'
             --exclude-path 'CONTEXT.md'
             './**/*.md' './**/*.html'
 

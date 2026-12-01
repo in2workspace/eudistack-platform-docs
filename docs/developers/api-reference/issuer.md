@@ -9,7 +9,7 @@ APIs del emisor de EUDIStack para los sistemas que se integran con él: emitir a
 
 | | |
 |---|---|
-| Dirección base | `https://<tenant>.<entorno>.eudistack.net/issuer`, por ejemplo `https://sandbox.stg.eudistack.net/issuer`. Las rutas de los contratos son relativas a ella. |
+| Dirección base | `https://<tenant>.eudistack.net/issuer` en producción y `https://<tenant>.stg.eudistack.net/issuer` en pruebas, por ejemplo `https://sandbox.stg.eudistack.net/issuer`. Las rutas de los contratos son relativas a ella. |
 | Autenticación | `Authorization: Bearer <access_token>`. El token lo emite el Verifier de tu tenant a tu sistema, autenticado con su credencial de máquina (ver [Autenticación M2M](../issuer/authentication.md)). Las listas de estado no requieren autenticación. |
 | Tenant | Se deduce de la dirección. No envíes cabecera de tenant. |
 | Autorización | La deciden los poderes de la credencial con la que te autenticas. |
@@ -70,5 +70,5 @@ Los contratos describen lo que está desplegado en el entorno `stg`.
 Los endpoints que usa el wallet para recoger la atestación (oferta, autorización, token, nonce, credencial y notificación) siguen [OpenID4VCI 1.0](https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html). Un sistema integrador no los llama. Las direcciones exactas de cada tenant se publican en los metadatos del emisor:
 
 ```text
-https://<tenant>.<entorno>.eudistack.net/.well-known/openid-credential-issuer/issuer
+https://<tenant>.eudistack.net/.well-known/openid-credential-issuer/issuer
 ```

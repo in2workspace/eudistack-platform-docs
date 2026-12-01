@@ -1,6 +1,6 @@
 # SCIM Provisioning
 
-EUDIStack supports automated user provisioning using SCIM 2.0 (RFC 7643 / RFC 7644). When your corporate identity provider or HR platform creates, updates or disables employees, EUDIStack synchronizes those changes and executes the associated credential lifecycle automatically.
+EUDIStack supports automated user provisioning using SCIM 2.0 (RFC 7643 / RFC 7644). Your corporate identity provider or HR platform creates, updates or disables employees. EUDIStack synchronizes these changes and runs the life cycle of the related credentials.
 
 SCIM provisioning enables organizations to automate:
 
@@ -36,7 +36,7 @@ Each tenant exposes an isolated SCIM endpoint.
 https://scim.<tenant>.eudistack.net/scim/v2
 ```
 
-> **Note on URL pattern:** The SCIM endpoint uses the `scim.<tenant>` subdomain, which differs from the standard multi-tenant pattern `{tenant}-stg.eudistack.net` used by the Issuer, Verifier and Wallet services. Contact the EUDIStack team to confirm the exact endpoint for your environment (STG or production) when requesting access.
+> **Note on URL pattern:** The SCIM endpoint uses the `scim.<tenant>` subdomain. The Issuer, Verifier and Wallet services use a different pattern: `<tenant>.stg.eudistack.net` in the test environment and `<tenant>.eudistack.net` in production. When you ask for access, ask the EUDIStack team for the exact endpoint of your environment.
 
 SCIM requests must include **bearer token** authentication.
 

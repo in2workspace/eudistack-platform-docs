@@ -73,7 +73,7 @@ sequenceDiagram
 ```
 
 - Tu sistema se identifica con una **credencial de máquina** que te emitimos al darte de alta. No hay usuario ni contraseña ni secreto compartido.
-- El **tenant** es tu espacio en EUDIStack. Sale de la dirección: `https://<tenant>.<entorno>.eudistack.net`. No envíes ninguna cabecera de tenant.
+- El **tenant** es tu espacio en EUDIStack. Sale de la dirección: `https://<tenant>.stg.eudistack.net` en pruebas y `https://<tenant>.eudistack.net` en producción. No envíes ninguna cabecera de tenant.
 - Lo que puedes hacer depende de los **poderes** de tu credencial de máquina.
 - El wallet y el Emisor hablan entre ellos con OpenID4VCI. Tu sistema no llama a esos endpoints.
 
@@ -86,4 +86,4 @@ sequenceDiagram
 5. **Ve a producción** con la [referencia de la API](../api-reference/issuer.md): errores, reintentos y límites de volumen.
 
 !!! info "Lo que describen estas páginas"
-    Estas páginas describen lo que funciona hoy en el entorno de pruebas (`stg`). Cuando una función está definida pero aún no desplegada, la guía lo dice en su sección «Próximas versiones».
+    Estas páginas describen lo que funciona hoy en el entorno de pruebas (`stg`). Cuando algo está definido pero aún no desplegado, cada guía explica cómo será en su sección «Próxima versión».

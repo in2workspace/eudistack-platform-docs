@@ -11,7 +11,7 @@ Revoke from your backend an attestation that your organization issued, before it
 
 ??? info "Prerequisites"
     - An `access_token` from the Verifier, obtained with your machine credential. See [M2M authentication](../issuer/authentication.en.md).
-    - The `Onboarding · Execute` power in your tenant's domain. You revoke the attestations of your organization; the tenant administrator revokes those of the whole tenant.
+    - The `Onboarding · Execute` power of your tenant. With the organization power you revoke the attestations of your organization; with the tenant power, those of the whole tenant. See [the power of your credential](../issuer/access.en.md#the-power-of-your-credential).
     - The issuance process identifier of the attestation: the one the issuance returned in `Location`, or the `procedure_id` that the [Query API](query-api.en.md) gives you.
 
 ---
@@ -63,7 +63,7 @@ HTTP/1.1 204 No Content
 
 The response has no body. If you query the [detail](query-api.en.md#issuance-detail), the process is in `REVOKED`.
 
-Store the identifier that the issuance returns in `Location`: it is how you revoke later. If you do not have it, find it in the [Query API listing](query-api.en.md#list-what-was-issued), which today returns your whole scope without filters, and revoke only the processes in `VALID` status.
+Store the identifier that the issuance returns in `Location`: it is how you revoke later. If you do not have it, look for it in the [Query API listing](query-api.en.md#list-what-was-issued). Today the listing returns your whole scope, without filters. Revoke only the processes in `VALID` status.
 
 ---
 

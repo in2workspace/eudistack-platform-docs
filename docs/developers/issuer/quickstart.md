@@ -22,7 +22,7 @@ El token dura 15 minutos. Si una llamada responde 401, repite este paso.
 
 Emite una atestación de empleado (`learcredential.employee.w3c.4`) para ti mismo. Con `delivery: ui`, la API te devuelve la oferta en lugar de enviarla por correo. 
 
-Sustituye el `mandator` por los datos de tu organización, tal como están en tu credencial de máquina, y pon tu correo.
+Sustituye el `mandator` por los datos de tu organización, tal como están en tu credencial de máquina. Pon tu correo en `email` y en `mandatee.email`.
 
 ```bash
 curl -s -D cabeceras.txt -X POST $TENANT/issuer/api/v1/issuances \

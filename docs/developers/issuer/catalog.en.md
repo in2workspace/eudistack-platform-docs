@@ -4,18 +4,18 @@ Each tenant has a **catalog** with the attestation types it can issue. When you 
 
 ## Which types your tenant has
 
-The types enabled in your tenant are published in the Issuer metadata, which needs no authentication:
+The Issuer publishes the types enabled in your tenant in its metadata. No authentication is necessary:
 
 ```bash
 curl -s https://sandbox.stg.eudistack.net/.well-known/openid-credential-issuer/issuer \
   | jq '.credential_configurations_supported | keys'
 ```
 
-If you need a type that does not appear, ask your EUDIStack contact. A type that is not enabled is rejected with `400 unsupported_credential_type`.
+If you need a type that does not appear, ask your EUDIStack contact. If the type is not enabled, the API responds `400 unsupported_credential_type`.
 
 ## Summary
 
-Your tenant's catalog can limit the delivery modes of a type. A mode that is not accepted is rejected with `409 delivery_mode_not_eligible`.
+Your tenant's catalog can limit the delivery modes of a type. If the mode is not accepted, the API responds `409 delivery_mode_not_eligible`.
 
 | `credential_configuration_id` | What it is | Format | Delivery modes | Default validity |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ Your tenant's catalog can limit the delivery modes of a type. A mode that is not
 - **Machine**: it is bound to the public key that you send in `holder_key`. `holder_key` is **required in all three modes**, because a machine has no wallet to provide its key.
 - **Product certification**: it is not bound to any key. To issue it, your credential needs the `Certification · Attest` power in your tenant's domain. Without it, the response is `403 insufficient_permission`.
 
-Validity starts at issuance and lasts the default days of the type. The `validFrom` and `validUntil` dates in the `payload` apply only if your tenant's catalog allows you to set them for that type. If it does not allow it, they are ignored.
+Validity starts at issuance and lasts the default days of the type. EUDIStack applies the `validFrom` and `validUntil` dates of the `payload` only if your tenant's catalog allows you to set them for that type. If it does not allow it, EUDIStack ignores them.
 
 ---
 
@@ -73,7 +73,7 @@ Validity starts at issuance and lasts the default days of the type. The `validFr
 }
 ```
 
-With the `Onboarding · Execute` power of your machine credential, you cannot grant the `Onboarding · Execute` or `Certification · Attest` powers: the tenant administrator does that.
+Your system cannot grant some powers. With the organization power (`type: domain`, see [the power of your credential](access.en.md#the-power-of-your-credential)) you cannot grant `Onboarding · Execute` or `Certification · Attest`. With the tenant power (`type: organization`) you can grant both with `type: domain`, but not `Onboarding · Execute` with `type: organization`.
 
 ---
 
@@ -152,7 +152,7 @@ In `email`, the address is the address of the person responsible for the machine
 
 ## If the `payload` is not valid
 
-A `payload` that does not match the schema of the type is rejected with `400 payload_validation_error`. `violations` says what is missing or what is extra:
+If the `payload` does not match the schema of the type, the API responds `400 payload_validation_error`. `violations` says what is missing or what is extra:
 
 ```json
 {

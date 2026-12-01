@@ -59,7 +59,7 @@ No todos los tipos admiten todos los modos. El [catálogo](../issuer/catalog.md)
 
 ### Abrir la oferta en un wallet concreto
 
-Con `ui`, la API devuelve el `credential_offer_uri` con el esquema `openid-credential-offer://`. El dispositivo del titular lo abre con el wallet que tenga registrado para ese esquema, sea cual sea, y si no tiene ninguno el enlace no hace nada. Si quieres que la oferta la abra un wallet concreto, por ejemplo el wallet web de EUDIStack, cambia el principio del enlace por la dirección donde ese wallet recibe ofertas y deja el resto igual:
+Con `ui`, la API devuelve el `credential_offer_uri` con el esquema `openid-credential-offer://`. El dispositivo del titular lo abre con el wallet que tenga registrado para ese esquema. Si no tiene ninguno, el enlace no hace nada. Para abrir la oferta en un wallet concreto, por ejemplo el wallet web de EUDIStack, cambia el principio del enlace. Pon la dirección donde ese wallet recibe ofertas y deja el resto igual:
 
 | | Enlace |
 |---|---|
@@ -68,7 +68,7 @@ Con `ui`, la API devuelve el `credential_offer_uri` con el esquema `openid-crede
 
 - Sustituye solo `openid-credential-offer://`. La consulta `?credential_offer_uri=…` se conserva tal cual: ya viene codificada y no hay que volver a codificarla.
 - Si construyes el enlace a partir del valor de `credential_offer_uri` ya decodificado, codifícalo una sola vez.
-- El wallet web de EUDIStack recibe ofertas en `https://<tenant>.<entorno>.eudistack.net/wallet/protocol/callback`. Si el titular no ha iniciado sesión en el wallet, se le pide antes de mostrar la oferta.
+- El wallet web de EUDIStack recibe ofertas en `https://<tenant>.eudistack.net/wallet/protocol/callback`. Si el titular no ha iniciado sesión en el wallet, se le pide antes de mostrar la oferta.
 - Para otro wallet, usa la dirección que documente ese wallet para recibir ofertas. OID4VCI 1.0 la llama `credential_offer_endpoint` y prevé que el wallet la publique en sus metadatos.
 - El resultado es un enlace `https` normal: sirve como código QR, como botón o en un correo, y abre el wallet web aunque el titular no tenga ninguna app instalada.
 
@@ -103,7 +103,7 @@ Algunos tipos quedan ligados a una clave del titular:
 - **Tipos de persona**, como el empleado: el wallet aporta la clave al recoger la atestación. No envíes `holder_key`. Estos tipos no admiten `direct`.
 - **Tipos de máquina** (`learcredential.machine.*`): envía siempre la **clave pública** de la máquina en `holder_key`, en formato JWK (RFC 7517), sea cual sea el modo. Una máquina no tiene wallet que aporte su clave.
 
-EUDIStack no pide prueba de que el titular controla la clave de `holder_key`. Una clave que incluye la parte privada (`d`) se rechaza con `invalid_holder_key`.
+EUDIStack no pide prueba de que el titular controla la clave de `holder_key`. Si la clave incluye la parte privada (`d`), la API responde `invalid_holder_key`.
 
 ---
 
@@ -119,9 +119,9 @@ EUDIStack no pide prueba de que el titular controla la clave de `holder_key`. Un
 | `delivery` | No | `email` (por defecto), `ui` o `direct`. |
 | `grant_type` | No | Solo con `email` y `ui`. Ver el paso 1. |
 | `holder_key` | Según el tipo | Clave pública del titular en JWK. Obligatoria en los tipos de máquina. |
-| `organization` | No | `organizationIdentifier` de otra organización de tu tenant a la que pertenecerá la atestación. Solo para el administrador del tenant. Por defecto, la organización de tu sistema. |
+| `organization` | No | `organizationIdentifier` de otra organización de tu tenant a la que pertenecerá la atestación. Solo con el poder de tenant (`type: organization`, ver [el poder de tu credencial](../issuer/access.md#el-poder-de-tu-credencial)); con el de organización, `403 insufficient_permission`. Por defecto, la organización de tu sistema. |
 
-Dentro de `payload` puedes indicar `validFrom` y `validUntil` (ISO 8601) si el catálogo de tu tenant permite fijar la vigencia de ese tipo. Si no lo permite, se ignoran y se aplica la vigencia por defecto del tipo.
+Dentro de `payload` puedes indicar `validFrom` y `validUntil` (ISO 8601) si el catálogo de tu tenant permite fijar la vigencia de ese tipo. Si no lo permite, EUDIStack ignora las fechas y aplica la vigencia por defecto del tipo.
 
 === "email"
 
@@ -226,9 +226,20 @@ Con `ui`, esto te permite mostrar siempre una oferta vigente: cuando caduca la q
 
 ---
 
+## Saber cuándo el titular recoge la atestación
+
+EUDIStack no avisa a tu sistema cuando el titular recoge la atestación. Para saberlo, consulta el estado del proceso con la [API de consulta](query-api.md) cada cierto tiempo:
+
+- **Pocos procesos pendientes**: pide el [detalle](query-api.md#detalle-de-una-emision) de cada proceso en `DRAFT` cada minuto. Deja de preguntar cuando cambie a `VALID`, `ISSUED` o `WITHDRAWN`.
+- **Muchos procesos pendientes**: pide el [listado](query-api.md#listar-lo-emitido) cada minuto. Viene ordenado del cambio más reciente al más antiguo: recorre los procesos hasta el primero cuyo `updated` sea anterior a tu última lectura, y trata los que hayan pasado a `VALID` o `ISSUED`.
+
+Mientras el proceso siga en `DRAFT`, recuerda que la oferta caduca a los 10 minutos: [renuévala](#renovar-la-oferta) si el titular aún la necesita. Ajusta la frecuencia al [límite de volumen](#errores): 300 peticiones por minuto y organización.
+
+---
+
 ## Reintentos e idempotencia
 
-Envía siempre la cabecera `X-Idempotency-Key` con un valor único por emisión, por ejemplo un UUID generado al preparar la petición, y reutilízalo en los reintentos de esa misma emisión. Así puedes reintentar tras un corte de red o un timeout sin emitir dos veces.
+Envía siempre la cabecera `X-Idempotency-Key` con un valor único por emisión, por ejemplo un UUID nuevo. En los reintentos de esa misma emisión, envía el mismo valor. Así puedes reintentar tras un corte de red o un timeout sin emitir dos veces.
 
 | Situación | Comportamiento |
 |---|---|
@@ -293,6 +304,14 @@ Los errores se devuelven como `application/problem+json` (RFC 9457). Programa tu
 
 ---
 
+## Próxima versión
+
+Esto está definido pero aún no desplegado:
+
+- **`direct` para los tipos ligados al wallet del titular**, como el empleado. Enviarás la clave pública del titular en `holder_key` y recibirás la atestación firmada. Hoy estos tipos responden `409 delivery_mode_not_eligible` con `direct`.
+
+---
+
 ## Referencia completa
 
-El contrato completo de la API de emisión, con todos los campos, respuestas y códigos de error, está en la [referencia de la API del Issuer](../api-reference/issuer.md#api-de-emision).
+Todos los campos, respuestas y códigos de error de la API de emisión están en la [referencia de la API del Issuer](../api-reference/issuer.md#api-de-emision).

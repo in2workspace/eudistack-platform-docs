@@ -1,7 +1,5 @@
 # Soporte
 
-<!-- TODO: confirmar canales reales y SLA por nivel de servicio -->
-
 ¿Necesitas ayuda con EUDIStack? Estos son los canales oficiales.
 
 ## Antes de abrir un ticket
@@ -11,12 +9,9 @@
 
 ## Canales de contacto
 
-<!-- TODO: rellenar con email, formulario, portal de tickets -->
-
 | Canal | Cuándo usarlo |
 |---|---|
-| Email | _pendiente de configurar_ |
-| Portal de tickets | _pendiente de configurar_ |
+| Correo: [support@eudistack.net](mailto:support@eudistack.net) | Altas y credenciales de acceso, dudas de integración e incidencias. |
 | GitHub Issues | Bugs reproducibles en componentes open-source. |
 
 ## Información que debes incluir
@@ -28,7 +23,5 @@
 - **Hora aproximada** del incidente y, si procede, `trace-id`.
 
 ## SLA
-
-<!-- TODO: definir con dirección comercial -->
 
 Los tiempos de respuesta dependen del contrato de servicio de tu organización con EUDIStack.
