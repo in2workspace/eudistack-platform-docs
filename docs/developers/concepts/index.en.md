@@ -2,6 +2,9 @@
 
 This section covers the protocols and patterns that underpin EUDIStack. It is not a digital identity course — it is the minimum foundation you need to integrate correctly.
 
+!!! info "You do not integrate with the wallet"
+    The holder's wallet talks to the Issuer through OID4VCI and to the Verifier through OID4VP. Your system integrates only with the Issuer and the Verifier.
+
 <div class="grid cards" markdown>
 
 -   :material-cloud-upload: [**OID4VCI**](oid4vci.en.md)
