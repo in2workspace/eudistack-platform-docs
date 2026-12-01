@@ -90,13 +90,13 @@ Inicia sesión en el wallet y acepta la atestación. Si el wallet te pide un có
 ## 4. Consulta su estado
 
 ```bash
-curl -s $TENANT/issuer/api/v1/issuances/$ID -H "Authorization: Bearer $TOKEN" | jq '{procedure_id, lifeCycleStatus}'
+curl -s $TENANT/issuer/api/v1/issuances/$ID -H "Authorization: Bearer $TOKEN" | jq '{id, life_cycle_status}'
 ```
 
 ```json
 {
-  "procedure_id": "fc3518e4-0661-4170-b48c-915ea3204cd4",
-  "lifeCycleStatus": "DRAFT"
+  "id": "fc3518e4-0661-4170-b48c-915ea3204cd4",
+  "life_cycle_status": "DRAFT"
 }
 ```
 

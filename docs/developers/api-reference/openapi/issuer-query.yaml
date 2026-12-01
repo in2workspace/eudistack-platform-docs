@@ -2,17 +2,24 @@ openapi: 3.1.0
 info:
   title: EUDIStack Issuer — Query API
   version: "1"
-  summary: List and read issuance processes.
+  summary: List, search and read issuance processes.
   description: |
-    Query contract shared by operators and systems.
-    Lists the issuance processes within the requester's scope and returns the detail of one.
-    Errors follow the RFC 9457 problem details shape. `type` is an error code; the codes of each
-    HTTP status are listed in its response.
+    Query contract shared by people and systems.
+    Lists the issuance processes within the requester's scope, searches them by a search
+    identifier of the person or by the person's name, and returns the detail of one.
 
-    This contract describes what is deployed today. Listing filters, pagination and the search
-    by a person identifier or by name are defined but not deployed yet: they are not part of
-    this contract until they are available. The search will be a `POST` request with the
-    identifier in the body, never in the URL.
+    Errors follow the RFC 9457 problem details shape, as `application/problem+json`. `type` is an
+    error code; the codes of each HTTP status are listed in its response.
+
+    This contract describes what is deployed today.
+
+    **Search.** The search identifier and the name are personal data. They travel only in the body
+    of `POST /api/v1/issuances/search`, never in the URL, so they do not reach access logs. The
+    audit trail records them in clear; nothing else does.
+
+    **Platform tenant.** From the platform tenant, only the platform administrator has access,
+    read-only. The listing, the search and the detail cover every tenant, and each process carries
+    its `tenant`. The `tenant` filter narrows the result to one tenant and is only accepted there.
   contact:
     name: EUDIStack
     url: https://eudistack.net
@@ -39,37 +46,113 @@ paths:
     get:
       tags: [Query]
       operationId: listIssuances
-      summary: List the issuance processes in scope
+      summary: List issuance processes
       description: |
-        Returns **every** issuance process within the requester's scope in one response, from the
-        most recent change to the oldest, in all states. The attestation data is not included; use
-        the detail for it.
+        Returns the issuance processes within the requester's scope, in all life-cycle states
+        unless `life_cycle_status` is given, ordered by last change (creation or last change of
+        state), most recent first. The attestation data is not included; use the detail for it.
 
-        The listing accepts no query parameters. Any parameter sent (for example `limit`, `status`
-        or a person identifier) is ignored and the whole scope is returned: do not treat that
-        response as a filtered result.
+        To get every page, repeat the request with `cursor` set to the `next_cursor` received,
+        with the same filters, until `next_cursor` is `null`. Unknown parameters are ignored.
+      parameters:
+        - $ref: "#/components/parameters/LifeCycleStatus"
+        - $ref: "#/components/parameters/CredentialConfigurationId"
+        - $ref: "#/components/parameters/Tenant"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
       security:
         - bearer: []
       responses:
         "200":
-          description: The issuance processes in scope. An empty list when there are none.
+          description: The matching processes. An empty list when nothing matches.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/IssuanceList" }
+        "400":
+          description: |
+            `type` `invalid_request`: wrong parameter format, invalid cursor, or `tenant` outside
+            the platform tenant. With `violations`.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /api/v1/issuances/search:
+    post:
+      tags: [Query]
+      operationId: searchIssuances
+      summary: Search issuance processes by a search identifier or by name
+      description: |
+        Returns the issuance processes within the requester's scope, with the same filters, order
+        and pagination as the listing, by one of:
+        - `identifier_type` and `identifier`: processes whose attestation contains that value in
+          that search identifier (exact match). The issuer compares the keyed hash of the value
+          with the hashes stored at issuance; it never stores or logs the value.
+        - `subject`: processes whose subject contains the text (partial match, ignoring case and
+          accents), at least 3 characters not counting spaces.
+
+        A request carries one or the other, never both. Unknown fields are rejected. A search is a
+        search by personal data: it has a lower volume limit (for systems, 60 requests per minute
+        and organization). Only the audit trail records the value
+        searched. It creates nothing and needs no idempotency key.
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SearchRequest" }
+            examples:
+              identifier:
+                summary: Active attestations of a person by a search identifier
+                value:
+                  identifier_type: dni
+                  identifier: 12345678Z
+                  life_cycle_status: [VALID]
+              nombre:
+                summary: Processes of a person by name
+                value:
+                  subject: garcia
+      responses:
+        "200":
+          description: The matching processes. An empty list when nothing matches.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/IssuanceList" }
               examples:
-                listing:
-                  summary: Issuance processes of the organization
+                found:
+                  summary: One active attestation
                   value:
-                    credential_procedures:
-                      - credential_procedure:
-                          procedure_id: 0b6f1d2e-8c4a-4b1f-9e2d-7a5c3f8e1b90
-                          organization_identifier: VATES-B00000000
-                          credential_type: learcredential.employee.w3c.4
-                          status: VALID
-                          subject: María García López
-                          created_at: "2026-10-01T09:10:02Z"
-                          expires_at: "2027-10-01T09:12:44Z"
-                          updated: "2026-10-01T09:12:44Z"
+                    issuances:
+                      - id: 0b6f1d2e-8c4a-4b1f-9e2d-7a5c3f8e1b90
+                        organization_identifier: VATES-B00000000
+                        credential_configuration_id: learcredential.employee.sd.1
+                        credential_format: dc+sd-jwt
+                        life_cycle_status: VALID
+                        subject: María García López
+                        email: maria.garcia@company.example
+                        delivery: email
+                        valid_from: "2026-10-01T09:12:44Z"
+                        valid_until: "2027-10-01T09:12:44Z"
+                        created: "2026-10-01T09:10:02Z"
+                        created_by: anonymous
+                        updated: "2026-10-01T09:12:44Z"
+                    next_cursor: null
+        "400":
+          description: |
+            The request is not valid. `type`:
+            - `invalid_request` — neither the identifier nor `subject`, both at once, `identifier`
+              without `identifier_type` or the other way round, `subject` shorter than 3 characters,
+              wrong field format, invalid cursor, `tenant` outside the platform tenant, or search by
+              identifier from the platform tenant without `tenant`. With `violations`.
+            - `unknown_identifier_type` — no catalogue entry of the tenant declares that search
+              identifier.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "429": { $ref: "#/components/responses/RateLimited" }
@@ -81,8 +164,8 @@ paths:
       operationId: getIssuance
       summary: Get the detail of an issuance process
       description: |
-        Returns the issuance process, including the attestation data. Every access leaves a
-        security audit record.
+        Returns the full issuance process, including the attestation data. Every access leaves a
+        security audit record. From the platform tenant, the process is looked up in every tenant.
       parameters:
         - name: id
           in: path
@@ -98,7 +181,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/IssuanceDetail" }
         "400":
-          description: "`type` `BAD_REQUEST`: the identifier is not a UUID."
+          description: "`type` `invalid_request`: the identifier is not a UUID. With `violations`."
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -121,28 +204,65 @@ components:
       scheme: bearer
       description: Access token issued by the Verifier, for a person (H2M) or a system (M2M).
 
+  parameters:
+    LifeCycleStatus:
+      name: life_cycle_status
+      in: query
+      required: false
+      description: One or more life-cycle states of the issuance process, comma-separated. Active attestations are `VALID`.
+      style: form
+      explode: false
+      schema:
+        type: array
+        items: { $ref: "#/components/schemas/LifeCycleStatus" }
+    CredentialConfigurationId:
+      name: credential_configuration_id
+      in: query
+      required: false
+      description: Catalogue entry of the tenant.
+      schema: { type: string, maxLength: 100 }
+    Tenant:
+      name: tenant
+      in: query
+      required: false
+      description: Tenant whose processes are returned. Only accepted from the platform tenant; without it, every tenant is returned.
+      schema: { type: string, maxLength: 63 }
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Results per page.
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Value of `next_cursor` from the previous page.
+      schema: { type: string }
+
   responses:
     Unauthorized:
       description: |
-        The access token is missing, invalid or expired. `type`:
+        `type`:
+        - `authentication_error` — the access token is missing or authentication failed.
         - `invalid_token` — the token is not valid or has expired.
-        - `authentication_error` — the token is missing or authentication failed.
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
     Forbidden:
       description: |
         The request is not allowed. `type`:
-        - `tenant_mismatch` — the request tenant is not the tenant of the requester's attestation.
         - `tenant_not_resolved` — no tenant could be resolved for the request.
-        - `insufficient_permission` — the requester may not query (authorization by powers).
+        - `tenant_mismatch` — the request tenant is not the tenant of the requester's attestation.
+        - `insufficient_permission` — the requester's powers do not allow the query.
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
     RateLimited:
       description: |
-        `type` `rate_limited`: the volume limit was exceeded (for systems, 300 requests per minute
-        and organization). Retry after the time in `Retry-After`.
+        `type` `rate_limited`: the volume limit was exceeded. For systems, 300 requests per minute
+        and organization for the listing and the detail, and 60 for the search. Retry after the
+        time in `Retry-After`.
       headers:
         Retry-After:
           description: Seconds to wait before retrying.
@@ -151,54 +271,101 @@ components:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
     InternalError:
-      description: "`type` `INTERNAL_SERVER_ERROR`: unexpected error."
+      description: "`type` `internal_error`: unexpected error."
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
 
   schemas:
-    Status:
+    LifeCycleStatus:
       type: string
+      description: Life-cycle state of the issuance process.
       enum: [DRAFT, WITHDRAWN, ISSUED, VALID, REVOKED, EXPIRED, ARCHIVED]
+
+    SearchRequest:
+      type: object
+      description: Carries `identifier_type` and `identifier`, or `subject`, never both.
+      oneOf:
+        - required: [identifier_type, identifier]
+          not: { required: [subject] }
+        - required: [subject]
+          not: { anyOf: [{ required: [identifier_type] }, { required: [identifier] }] }
+      additionalProperties: false
+      properties:
+        identifier_type:
+          type: string
+          maxLength: 50
+          description: "Search identifier: the business identifier of the person declared by a catalogue entry of the tenant, e.g. `dni` or `colegiado`."
+        identifier:
+          type: string
+          maxLength: 100
+          description: Value of the search identifier. Only the audit trail records it.
+        subject:
+          type: string
+          minLength: 3
+          maxLength: 100
+          description: Text searched in the subject of the process (partial match, ignoring case and accents). At least 3 characters not counting spaces. Only the audit trail records it.
+        life_cycle_status:
+          type: array
+          items: { $ref: "#/components/schemas/LifeCycleStatus" }
+        credential_configuration_id:
+          type: string
+          maxLength: 100
+          description: Catalogue entry of the tenant.
+        tenant:
+          type: string
+          maxLength: 63
+          description: Required from the platform tenant for a search by identifier; not accepted from any other tenant.
+        limit: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        cursor:
+          type: string
+          description: Value of `next_cursor` from the previous page.
 
     IssuanceList:
       type: object
-      required: [credential_procedures]
+      required: [issuances, next_cursor]
       properties:
-        credential_procedures:
+        issuances:
           type: array
-          items:
-            type: object
-            required: [credential_procedure]
-            properties:
-              credential_procedure: { $ref: "#/components/schemas/IssuanceSummary" }
+          items: { $ref: "#/components/schemas/IssuanceSummary" }
+        next_cursor:
+          type: [string, "null"]
+          description: Cursor of the next page, or null on the last page.
 
     IssuanceSummary:
       type: object
       description: Data of the issuance process, without the attestation data.
-      required: [procedure_id, credential_type, status, updated]
+      required: [id, organization_identifier, credential_configuration_id, life_cycle_status, created, updated]
       properties:
-        procedure_id: { type: string, format: uuid }
-        organization_identifier: { type: string, description: Organization the process belongs to. }
-        credential_type: { type: string, description: Attestation type (`credential_configuration_id`). }
-        status: { $ref: "#/components/schemas/Status" }
+        id: { type: string, format: uuid }
+        organization_identifier: { type: string }
+        credential_configuration_id: { type: string, description: Catalogue entry of the tenant. }
+        credential_format: { type: string, examples: [dc+sd-jwt, jwt_vc_json] }
+        life_cycle_status: { $ref: "#/components/schemas/LifeCycleStatus" }
         subject: { type: string, description: "Holder, machine or real-world object the attestation refers to." }
-        created_at: { type: string, format: date-time, description: Creation of the process. }
-        expires_at: { type: [string, "null"], format: date-time, description: End of the attestation validity. }
-        updated: { type: string, format: date-time, description: Last change of the process. }
+        email: { type: string, format: email, description: Holder email. }
+        delivery: { type: string, enum: [email, ui, direct] }
+        valid_from: { type: [string, "null"], format: date-time }
+        valid_until: { type: [string, "null"], format: date-time }
+        created: { type: string, format: date-time }
+        created_by:
+          type: string
+          description: |
+            Person or system that requested the issuance. Today it is almost always `anonymous`:
+            do not use it to identify who issued.
+        updated: { type: string, format: date-time, description: "Last change: creation or last change of state." }
+        tenant: { type: string, description: Only from the platform tenant. }
 
     IssuanceDetail:
-      type: object
-      description: The issuance process, including the attestation data.
-      required: [procedure_id, credential_configuration_id, lifeCycleStatus, credential]
-      properties:
-        procedure_id: { type: string, format: uuid }
-        credential_configuration_id: { type: string, description: Attestation type. }
-        lifeCycleStatus: { $ref: "#/components/schemas/Status" }
-        email: { type: string, format: email, description: Email of the holder, or of the person responsible for a machine attestation. }
-        credential:
-          type: object
-          description: Attestation data, including its validity dates.
+      description: The full issuance process, including the attestation data.
+      allOf:
+        - $ref: "#/components/schemas/IssuanceSummary"
+        - type: object
+          required: [credential]
+          properties:
+            credential:
+              type: object
+              description: Attestation data (the `payload` received at issuance).
 
     Problem:
       type: object
@@ -210,3 +377,12 @@ components:
         status: { type: integer }
         detail: { type: string }
         instance: { type: string, format: uri-reference }
+        violations:
+          type: array
+          description: Field-level violations, for request errors.
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string, description: Path of the field. }
+              message: { type: string }

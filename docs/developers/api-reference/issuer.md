@@ -20,7 +20,7 @@ APIs del emisor de EUDIStack para los sistemas que se integran con él: emitir a
 | API | Para qué sirve | Estado |
 |---|---|---|
 | [Emisión](#api-de-emision) | Emitir una atestación y renovar su oferta mientras está en borrador. | Disponible. `direct` con tipos ligados al wallet del titular: próximamente. |
-| [Consulta](#api-de-consulta) | Ver el detalle de una emisión y listar lo emitido. | Disponible. El listado aún no tiene filtros ni paginación. La búsqueda por la persona llegará en una próxima versión. |
+| [Consulta](#api-de-consulta) | Listar lo emitido, buscar por la persona y ver el detalle de una emisión. | Disponible. |
 | [Revocación](#api-de-revocacion) | Revocar una atestación válida. | Disponible. |
 | [Listas de estado](#listas-de-estado) | Publicar el estado de revocación para los verificadores. | Disponible. |
 
@@ -37,9 +37,6 @@ Los contratos describen lo que está desplegado en el entorno `stg`.
 ---
 
 ## API de consulta
-
-!!! info "Listado sin filtros"
-    El listado devuelve todo tu ámbito en una sola respuesta e ignora cualquier parámetro. Los filtros, la paginación y la búsqueda por la persona llegarán en una próxima versión.
 
 [:material-book-open-variant: Guía de la API de consulta](../guides/query-api.md){ .md-button }
 [:material-download: Descargar OpenAPI](openapi/issuer-query.yaml){ .md-button download="issuer-query.yaml" }
