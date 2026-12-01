@@ -2,6 +2,9 @@
 
 Esta sección cubre los protocolos y patrones que sustentan EUDIStack. No es un curso de identidad digital — es la mínima base que necesitas para integrar con propiedad.
 
+!!! info "No integras nada con el wallet"
+    El wallet del titular habla con el Emisor por OID4VCI y con el Verifier por OID4VP. Tu sistema solo se integra con el Emisor y el Verifier.
+
 <div class="grid cards" markdown>
 
 -   :material-cloud-upload: [**OID4VCI**](oid4vci.md)

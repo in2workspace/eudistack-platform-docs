@@ -12,10 +12,6 @@ EUDIStack es una plataforma SaaS multi-tenant para emitir, custodiar y verificar
 
     Tu aplicación usa el Verifier como proveedor OIDC: el usuario inicia sesión presentando una credencial desde su wallet. También [SSO entre aplicaciones](guides/sso-multi-app.md) y [SCIM](guides/scim-provisioning.md).
 
--   :material-wallet-outline: [**Wallet**](api-reference/wallet-ebw.md)
-
-    APIs server-side del European Business Wallet.
-
 -   :material-book-open-page-variant: [**Conceptos**](concepts/index.md)
 
     Los protocolos en los que se basa EUDIStack: OID4VCI, OID4VP, SD-JWT VC, DPoP y multi-tenant. Útiles como referencia; no hacen falta para empezar.

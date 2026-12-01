@@ -72,7 +72,6 @@ Los siguientes archivos tienen placeholders visibles que no deberían estar en u
 - `getting-started/first-integration.md` — `<!-- TODO: completar con ejemplos curl reales -->`
 - `api-reference/index.md` — TODO sobre render OpenAPI inline
 - `api-reference/issuer.md` — TODO enlace Swagger funcional
-- `api-reference/wallet-ebw.md` — TODO enlace Swagger funcional
 - `api-direct-issuance.md` — TODO curl ejemplos + webhooks
 - `troubleshooting.md` — `<!-- TODO: ampliar con incidencias reales -->`
 

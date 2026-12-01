@@ -12,10 +12,6 @@ Las APIs públicas de EUDIStack están organizadas por servicio. Cada una se exp
 
     Solicitudes de presentación (OID4VP), validación de credenciales.
 
--   :material-wallet-outline: [**Wallet (EBW) API**](wallet-ebw.md)
-
-    APIs server-side del European Business Wallet (gestión de claves, dispositivos, etc.).
-
 </div>
 
 ## Convenciones comunes

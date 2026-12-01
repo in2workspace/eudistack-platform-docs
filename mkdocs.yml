@@ -265,8 +265,6 @@ nav:
           - SCIM Provisioning: developers/guides/scim-provisioning.md
           - Verificar una presentación: developers/getting-started/first-integration.md
           - Referencia API: developers/api-reference/verifier.md
-      - Wallet:
-          - Referencia API: developers/api-reference/wallet-ebw.md
       - Sandbox: developers/getting-started/sandbox.md
       - Conceptos:
           - developers/concepts/index.md
