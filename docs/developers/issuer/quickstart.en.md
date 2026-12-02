@@ -4,7 +4,7 @@ In a few minutes you issue an attestation in the sandbox, open it in the web wal
 
 ??? info "Prerequisites"
     - Your machine credential for the `sandbox` tenant, your private key and your `client_id`. See [Prepare access](access.en.md).
-    - The `get_token.py` script from [M2M authentication](authentication.en.md#example-script-python), with Python 3 and `pip install cryptography requests`.
+    - The `get_token.py` script from [M2M authentication](../verifier/m2m.en.md#example-script-python), with Python 3 and `pip install cryptography requests`.
     - `curl` and `jq`.
 
 ---

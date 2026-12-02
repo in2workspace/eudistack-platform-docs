@@ -1,10 +1,10 @@
 # Inicio rápido: tu primera emisión
 
-En unos minutos emites una atestación en el sandbox, la abres en el wallet web y consultas su estado. Usarás `curl` y el script de [Autenticación M2M](authentication.md).
+En unos minutos emites una atestación en el sandbox, la abres en el wallet web y consultas su estado. Usarás `curl` y el script de [M2M](../verifier/m2m.md).
 
 ??? info "Requisitos previos"
     - Tu credencial de máquina para el tenant `sandbox`, tu clave privada y tu `client_id`. Ver [Preparar el acceso](access.md).
-    - El script `get_token.py` de [Autenticación M2M](authentication.md#script-de-ejemplo-python), con Python 3 y `pip install cryptography requests`.
+    - El script `get_token.py` de [M2M](../verifier/m2m.md#script-de-ejemplo-python), con Python 3 y `pip install cryptography requests`.
     - `curl` y `jq`.
 
 ---

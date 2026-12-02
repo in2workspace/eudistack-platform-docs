@@ -22,7 +22,7 @@ The **sandbox** is a test tenant, `sandbox`, in the `stg` environment. Use it to
 Access is given to each system with a machine credential of the `sandbox` tenant:
 
 - **To issue, query or revoke**: follow [Prepare access](../issuer/access.en.md). You send us your public key and the data of your organization, and we return your machine credential.
-- **To log in with a credential (OIDC)**: your application signs up as a client of the Verifier. See [OIDC IdP](../guides/oidc-idp.en.md).
+- **To log in with a credential (OIDC)**: your application signs up as a client of the Verifier. See [client registration](../verifier/index.en.md#client-registration-paths-a-and-b).
 
 Write to [support@eudistack.net](mailto:support@eudistack.net) and give your organization, your use case and what you want to integrate.
 

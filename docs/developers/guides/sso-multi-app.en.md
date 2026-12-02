@@ -7,11 +7,11 @@ The Verifier keeps a **tenant authentication session** and shares it with the ap
 ??? tip "When to use this guide"
     Use this guide if:
 
-    - Your application **already signs users in with the Verifier** as an OIDC IdP (credential login). If it does not yet, start with [OIDC IdP](oidc-idp.en.md).
+    - Your application **already signs users in with the Verifier** as an OIDC IdP (credential login). If it does not yet, start with [Integrate with the Verifier](../verifier/index.en.md).
     - You want your users to **get in without the QR code** when they already signed in to another application of the same tenant.
     - You need to decide **who can use your application** based on the powers in their credential.
 
-    If your integration is a backend service with no user present, see the [Java M2M SDK](verifier-m2m-sdk-java.en.md) instead.
+    If your integration is a backend service with no user present, see [M2M](../verifier/m2m.en.md) instead.
 
 ??? info "Prerequisites"
     - Your application, registered as an **OIDC client** of the tenant and working with the credential login.

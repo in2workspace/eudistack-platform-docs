@@ -80,7 +80,7 @@ sequenceDiagram
 ## Tu recorrido
 
 1. **[Prepara el acceso](access.md)**: genera tu par de claves y pide tu credencial de máquina.
-2. **[Autentícate](authentication.md)**: obtén un `access_token` del Verifier, por HTTP o con el [SDK Java](../guides/verifier-m2m-sdk-java.md).
+2. **[Autentícate](authentication.md)**: obtén un `access_token` del Verifier, por HTTP o con el [SDK Java](../verifier/m2m.md#sdk-java).
 3. **[Haz tu primera emisión](quickstart.md)** en el sandbox, con `curl`, en unos minutos.
 4. **Construye tu integración** con las guías: [emitir y entregar](../guides/issuance-api.md), [consultar](../guides/query-api.md) y [revocar](../guides/revocation-api.md). Los datos de cada tipo están en el [catálogo](catalog.md).
 5. **Ve a producción** con la [referencia de la API](../api-reference/issuer.md): errores, reintentos y límites de volumen.
