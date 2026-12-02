@@ -110,7 +110,11 @@ Today the Verifier does not give out client secrets. For this reason, you cannot
 ## Keycloak
 
 !!! note "What is tested"
-    We tested the provider and the login (steps 1, 2, 3, 5, 7 and 8) with Keycloak 26.4.0. The linking by email (steps 4 and 6) follows the Keycloak documentation, and we have not tested it against the Verifier yet. With another version, the option names can change. Test everything in the testing environment.
+    - **Tested with Keycloak 26.4.0:** the provider and the login (steps 1, 2, 3, 5, 7 and 8).
+    - **Tested with Keycloak 26.x in a real integration in the testing environment:** `private_key_jwt` with `ES256`, PKCE `S256`, the signature validation and the flow of step 4. That flow links only to accounts that already exist and creates no account. In that integration, the linking uses an account identifier that is not the email, with *Trust Email* off.
+    - **Not tested:** the linking by email, *Trust Email* on, and step 6. They follow the Keycloak documentation.
+
+    With another version, the option names can change. Test everything in the testing environment.
 
 1. **Realm key.** In *Realm settings › Keys*, add an `ecdsa-generated` provider with the P-256 curve (`ES256`). Keycloak uses it to authenticate to the Verifier.
 2. **Registration.** Send this data, where `<alias>` is the name that you will give to the provider:
