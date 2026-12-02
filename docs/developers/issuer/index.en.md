@@ -80,7 +80,7 @@ sequenceDiagram
 ## Your path
 
 1. **[Prepare access](access.en.md)**: generate your key pair and request your machine credential.
-2. **[Authenticate](authentication.en.md)**: get an `access_token` from the Verifier, over HTTP or with the [Java SDK](../guides/verifier-m2m-sdk-java.en.md).
+2. **[Authenticate](authentication.en.md)**: get an `access_token` from the Verifier, over HTTP or with the [Java SDK](../verifier/m2m.en.md#java-sdk).
 3. **[Make your first issuance](quickstart.en.md)** in the sandbox, with `curl`, in a few minutes.
 4. **Build your integration** with the guides: [issue and deliver](../guides/issuance-api.en.md), [query](../guides/query-api.en.md) and [revoke](../guides/revocation-api.en.md). The data of each type is in the [catalog](catalog.en.md).
 5. **Go to production** with the [API reference](../api-reference/issuer.en.md): errors, retries and rate limits.

@@ -1,52 +1,59 @@
 # Verifier API
 
-API for initiating credential verification and validating presentations.
+The Verifier is an OpenID Connect provider. Its contract is the OpenID Connect and OAuth 2.0 contract: it has no API of its own for integrators. All its endpoints come from the discovery document of your tenant.
 
-??? info "OpenAPI Specification"
-    The Verifier OpenAPI specification is automatically generated from the backend service (`springdoc-openapi`).
+```text
+https://<tenant>.stg.eudistack.net/verifier/.well-known/openid-configuration   (testing)
+https://<tenant>.eudistack.net/verifier/.well-known/openid-configuration       (production)
+```
 
-    - [Verifier API (OpenAPI JSON)](https://sandbox.stg.eudistack.net/verifier/v3/api-docs) *(requires the sandbox environment to be active)*.
-
----
-
-## Endpoints
-
-=== "OID4VP Presentation"
-
-    | Method | Path | Description |
-    |--------|------|-------------|
-    | `POST` | `/api/v1/authorization-request` | Creates a new presentation session (returns `session_id` + URI/QR). |
-    | `GET`  | `/api/v1/authorization-request/{id}` | **Integrator** — Poll the verification status of an existing session by `session_id`. |
-    | `GET`  | `/oid4vp/auth-request/{id}` | **Wallet-facing (OID4VP protocol)** — The Wallet retrieves the presentation request JWT by session ID. Not a verification-status endpoint. |
-    | `POST` | `/oid4vp/auth-response` | **Wallet-facing (OID4VP protocol)** — Endpoint where the Wallet sends the VP Token for verification. |
-
-=== "SSE (Portal / events)"
-
-    | Method | Path | Description |
-    |--------|------|-------------|
-    | `GET` | `/api/login/events` | SSE connection: the Portal subscribes to receive the presentation result (`?state=<session_state>`). |
-
-=== "OIDC / Discovery"
-
-    | Method | Path | Description |
-    |--------|------|-------------|
-    | `GET` | `/.well-known/openid-configuration` | OIDC Discovery for the Verifier. |
-    | `GET` | `/oauth2/jwks` | Verifier public keys for cryptographic validation. |
+[:material-book-open-variant: Integrate with the Verifier](../verifier/index.en.md){ .md-button }
 
 ---
 
-## Response modes
+## Endpoints you use
 
-=== "direct_post"
-    The wallet sends the VP Token presentation directly via `POST` to the Verifier.
+| Endpoint | Path | What it is for | Guide |
+|---|---|---|---|
+| Discovery | `/verifier/.well-known/openid-configuration` | Endpoints, keys and capabilities of the Verifier. | All |
+| `authorization_endpoint` | `/verifier/oidc/authorize` | Starts the credential login. | [A](../verifier/login-app.en.md), [B](../verifier/idp-broker.en.md) |
+| `token_endpoint` | `/verifier/oidc/token` | Redeems the code, renews with the Refresh Token and issues M2M tokens. | [A](../verifier/login-app.en.md), [B](../verifier/idp-broker.en.md), [C](../verifier/m2m.en.md) |
+| `jwks_uri` | `/verifier/oidc/jwks` | Public keys to validate the tokens. EC P-256, `ES256`. | [A](../verifier/login-app.en.md) |
+| `end_session_endpoint` | `/verifier/oidc/logout` | Closes the session (OpenID Connect RP-Initiated Logout). Requires `id_token_hint`. | [A](../verifier/login-app.en.md) |
 
-=== "direct_post.jwt"
-    Response encrypted using the Verifier's public key. Provides stronger privacy on the channel.
+The discovery also publishes `userinfo_endpoint`, `revocation_endpoint`, `introspection_endpoint` and `device_authorization_endpoint`. They are not documented for integration: do not depend on them. Read the attributes from the ID Token.
 
 ---
 
-??? info "Technical notes"
-    - **Protocol:** OpenID4VP (OID4VP).
-    - **Compatible with:** OAuth2 / OIDC.
-    - **Supported formats:** JWT VP · SD-JWT VC (`dc+sd-jwt`).
-    - **Cryptography:** ES256 (ECDSA P-256).
+## `token_endpoint` grants
+
+| `grant_type` | What it is for | Client authentication |
+|---|---|---|
+| `authorization_code` | Redeem the login code. | `private_key_jwt` (confidential client) or none (public client). Always with PKCE `S256`. |
+| `refresh_token` | Renew the session. | The same as in the redemption. |
+| `client_credentials` | Token for a system (M2M). | `private_key_jwt` with the presentation of the machine credential in `vp_token`. No client registration. |
+
+---
+
+## Tokens
+
+| Token | Format | Lifetime |
+|---|---|---|
+| ID Token | JWT signed in `ES256` | 60 seconds |
+| Access Token | JWT signed in `ES256` | 15 minutes (`expires_in: 899`) |
+| Refresh Token | Opaque, single use | 12 hours |
+
+The discovery announces `RS256` in `id_token_signing_alg_values_supported`, but the Verifier signs in `ES256`. Configure `ES256` in your library.
+
+The ID Token attributes with the LEARCredentialEmployee are in [Read the attributes](../verifier/login-app.en.md#step-3-read-the-attributes).
+
+---
+
+## Errors
+
+The `token_endpoint` responds with the OAuth 2.0 errors (RFC 6749 §5.2) in JSON: `{"error": "invalid_grant"}`, `{"error": "invalid_client"}`… The login errors return to your `redirect_uri` with `error` and `state`, except when the `client_id` or the `redirect_uri` is not valid: then the Verifier shows its error page.
+
+Each guide gives the common cases and what to do:
+
+- [Login errors](../verifier/login-app.en.md#common-errors)
+- [M2M errors](../verifier/m2m.en.md#common-errors)

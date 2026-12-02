@@ -110,8 +110,8 @@ plugins:
             Tu primera integración: Your first integration
             Conceptos: Concepts
             Guías: Guides
-            SDK Java - Autenticación M2M: Java SDK - M2M Authentication
-            OIDC IdP (login con credencial): OIDC IdP (credential login)
+            "A. Login en tu aplicación": "A. Login in your application"
+            "B. Tu IdP como broker": "B. Your IdP as a broker"
             SSO entre aplicaciones: SSO across applications
             API de emisión: Issuance API
             API de consulta: Query API
@@ -119,14 +119,12 @@ plugins:
             Emisor: Issuer
             Preparar el acceso: Prepare access
             Autenticación M2M: M2M authentication
-            SDK Java: Java SDK
             Inicio rápido: Quickstart
             Emitir y entregar: Issue and deliver
             Consultar: Query
             Revocar: Revoke
             Catálogo de tipos: Type catalog
             Verificador: Verifier
-            Verificar una presentación: Verify a presentation
             Sandbox: Sandbox
             Referencia API: API Reference
             Referencia: Reference
@@ -252,7 +250,6 @@ nav:
           - developers/issuer/index.md
           - Preparar el acceso: developers/issuer/access.md
           - Autenticación M2M: developers/issuer/authentication.md
-          - SDK Java: developers/guides/verifier-m2m-sdk-java.md
           - Inicio rápido: developers/issuer/quickstart.md
           - Emitir y entregar: developers/guides/issuance-api.md
           - Consultar: developers/guides/query-api.md
@@ -260,10 +257,11 @@ nav:
           - Catálogo de tipos: developers/issuer/catalog.md
           - Referencia API: developers/api-reference/issuer.md
       - Verificador:
-          - OIDC IdP (login con credencial): developers/guides/oidc-idp.md
+          - developers/verifier/index.md
+          - "A. Login en tu aplicación": developers/verifier/login-app.md
+          - "B. Tu IdP como broker": developers/verifier/idp-broker.md
+          - "C. M2M": developers/verifier/m2m.md
           - SSO entre aplicaciones: developers/guides/sso-multi-app.md
-          - SCIM Provisioning: developers/guides/scim-provisioning.md
-          - Verificar una presentación: developers/getting-started/first-integration.md
           - Referencia API: developers/api-reference/verifier.md
       - Sandbox: developers/getting-started/sandbox.md
       - Conceptos:

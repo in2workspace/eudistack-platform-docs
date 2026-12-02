@@ -8,9 +8,9 @@ EUDIStack is a multi-tenant SaaS platform to issue, custody and verify digital a
 
     Your backend issues attestations with the Issuer, delivers them to the holder, queries their status and revokes them. Start with the [overview](issuer/index.en.md) or go to the [quickstart](issuer/quickstart.en.md).
 
--   :material-login: [**Log in with a credential**](guides/oidc-idp.en.md)
+-   :material-login: [**Log in with a credential**](verifier/index.en.md)
 
-    Your application uses the Verifier as an OIDC provider: the user logs in by presenting a credential from their wallet. Also [SSO across applications](guides/sso-multi-app.en.md) and [SCIM](guides/scim-provisioning.en.md).
+    Your users log in by presenting a credential from their wallet. Your application or your IdP uses the Verifier as an OIDC provider. Your systems also get M2M tokens. See also [SSO across applications](guides/sso-multi-app.en.md).
 
 -   :material-book-open-page-variant: [**Concepts**](concepts/index.en.md)
 

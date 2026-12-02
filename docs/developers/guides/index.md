@@ -7,13 +7,15 @@ Las guías están agrupadas por lo que integras.
 - [Emitir y entregar](issuance-api.md)
 - [Consultar](query-api.md)
 - [Revocar](revocation-api.md)
-- [Autenticación M2M](../issuer/authentication.md) y [SDK Java](verifier-m2m-sdk-java.md)
+- [Autenticación M2M y SDK Java](../verifier/m2m.md)
 
 Empieza por [Integrar con el Emisor](../issuer/index.md).
 
 ## Verificador
 
-- [OIDC IdP: login con credencial](oidc-idp.md)
+- [A. Login en tu aplicación](../verifier/login-app.md)
+- [B. Tu IdP como broker y vinculación de cuentas](../verifier/idp-broker.md)
+- [C. M2M: tus sistemas ante el Verifier](../verifier/m2m.md)
 - [SSO entre aplicaciones](sso-multi-app.md)
-- [SCIM Provisioning](scim-provisioning.md)
-- [Verificar una presentación (OID4VP)](../getting-started/first-integration.md)
+
+Empieza por [Integrar con el Verificador](../verifier/index.md).

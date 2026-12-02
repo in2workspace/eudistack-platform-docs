@@ -1,51 +1,59 @@
 # Verifier API
 
-API para iniciar verificaciones de credenciales y validar presentaciones.
+El Verifier es un proveedor OpenID Connect. Su contrato es el de OpenID Connect y OAuth 2.0: no tiene una API propia para integradores. Todos sus endpoints salen del documento de discovery de tu tenant.
 
-??? info "Especificación OpenAPI"
-    La especificación OpenAPI del Verifier se genera automáticamente desde el servicio backend (`springdoc-openapi`).
+```text
+https://<tenant>.stg.eudistack.net/verifier/.well-known/openid-configuration   (pruebas)
+https://<tenant>.eudistack.net/verifier/.well-known/openid-configuration       (producción)
+```
 
-    - [Verifier API (OpenAPI spec)](https://sandbox.stg.eudistack.net/verifier/v3/api-docs) *(requiere el entorno sandbox activo)*.
-
----
-
-## Endpoints
-
-=== "Presentación OID4VP"
-
-    | Método | Path | Descripción |
-    |--------|------|-------------|
-    | `POST` | `/api/v1/authorization-request` | Crea una nueva sesión de presentación (devuelve `session_id` + URI/QR). |
-    | `GET`  | `/oid4vp/auth-request/{id}` | El Wallet recupera el JWT de solicitud de presentación por ID de sesión. |
-    | `POST` | `/oid4vp/auth-response` | Donde el Wallet envía el VP Token para verificación. |
-
-=== "SSE (Portal / eventos)"
-
-    | Método | Path | Descripción |
-    |--------|------|-------------|
-    | `GET` | `/api/login/events` | Conexión SSE: el Portal se suscribe para recibir el resultado de la presentación (`?state=<session_state>`). |
-
-=== "OIDC / Discovery"
-
-    | Método | Path | Descripción |
-    |--------|------|-------------|
-    | `GET` | `/.well-known/openid-configuration` | Discovery OIDC del Verifier. |
-    | `GET` | `/oauth2/jwks` | Claves públicas del Verifier para validación criptográfica. |
+[:material-book-open-variant: Integrar con el Verificador](../verifier/index.md){ .md-button }
 
 ---
 
-## Modos de respuesta
+## Endpoints que usas
 
-=== "direct_post"
-    El wallet hace `POST` directo al Verifier con la presentación VP Token.
+| Endpoint | Ruta | Para qué | Guía |
+|---|---|---|---|
+| Discovery | `/verifier/.well-known/openid-configuration` | Endpoints, claves y capacidades del Verifier. | Todas |
+| `authorization_endpoint` | `/verifier/oidc/authorize` | Inicia el login con credencial. | [A](../verifier/login-app.md), [B](../verifier/idp-broker.md) |
+| `token_endpoint` | `/verifier/oidc/token` | Canjea el código, renueva con el Refresh Token y emite tokens M2M. | [A](../verifier/login-app.md), [B](../verifier/idp-broker.md), [C](../verifier/m2m.md) |
+| `jwks_uri` | `/verifier/oidc/jwks` | Claves públicas para validar los tokens. EC P-256, `ES256`. | [A](../verifier/login-app.md) |
+| `end_session_endpoint` | `/verifier/oidc/logout` | Cierra la sesión (OpenID Connect RP-Initiated Logout). Exige `id_token_hint`. | [A](../verifier/login-app.md) |
 
-=== "direct_post.jwt"
-    Respuesta cifrada con la clave pública del Verifier. Ofrece mayor privacidad en el canal.
+El discovery publica también `userinfo_endpoint`, `revocation_endpoint`, `introspection_endpoint` y `device_authorization_endpoint`. No están documentados para la integración: no dependas de ellos. Lee los atributos del ID Token.
 
 ---
 
-??? info "Notas técnicas"
-    - **Protocolo:** OpenID4VP (OID4VP).
-    - **Compatible con:** OAuth2 / OIDC.
-    - **Formatos soportados:** JWT VP · SD-JWT VC (`dc+sd-jwt`).
-    - **Criptografía:** ES256 (ECDSA P-256).
+## Grants del `token_endpoint`
+
+| `grant_type` | Para qué | Autenticación del cliente |
+|---|---|---|
+| `authorization_code` | Canjear el código del login. | `private_key_jwt` (cliente confidencial) o ninguna (cliente público). Siempre con PKCE `S256`. |
+| `refresh_token` | Renovar la sesión. | La misma que en el canje. |
+| `client_credentials` | Token de un sistema (M2M). | `private_key_jwt` con la presentación de la credencial de máquina en `vp_token`. Sin alta como cliente. |
+
+---
+
+## Tokens
+
+| Token | Formato | Duración |
+|---|---|---|
+| ID Token | JWT firmado en `ES256` | 60 segundos |
+| Access Token | JWT firmado en `ES256` | 15 minutos (`expires_in: 899`) |
+| Refresh Token | Opaco, de un solo uso | 12 horas |
+
+El discovery anuncia `RS256` en `id_token_signing_alg_values_supported`, pero el Verifier firma en `ES256`. Configura `ES256` en tu librería.
+
+Los atributos del ID Token con la LEARCredentialEmployee están en [Leer los atributos](../verifier/login-app.md#paso-3-leer-los-atributos).
+
+---
+
+## Errores
+
+El `token_endpoint` responde con los errores de OAuth 2.0 (RFC 6749 §5.2) en JSON: `{"error": "invalid_grant"}`, `{"error": "invalid_client"}`… Los errores del login vuelven a tu `redirect_uri` con `error` y `state`, salvo cuando el `client_id` o la `redirect_uri` no son válidos: entonces el Verifier muestra su página de error.
+
+Los casos frecuentes y qué hacer están en cada guía:
+
+- [Errores del login](../verifier/login-app.md#errores-frecuentes)
+- [Errores de M2M](../verifier/m2m.md#errores-frecuentes)

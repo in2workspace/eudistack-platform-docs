@@ -7,11 +7,11 @@ El Verifier mantiene una **sesión de autenticación del tenant** y la comparte 
 ??? tip "¿Cuándo usar esta guía?"
     Utiliza esta guía si:
 
-    - Tu aplicación **ya inicia sesión con el Verifier** como OIDC IdP (login con credencial). Si todavía no lo hace, empieza por [OIDC IdP](oidc-idp.md).
+    - Tu aplicación **ya inicia sesión con el Verifier** como OIDC IdP (login con credencial). Si todavía no lo hace, empieza por [Integrar con el Verificador](../verifier/index.md).
     - Quieres que tus usuarios **entren sin QR** cuando ya se identificaron en otra aplicación del mismo tenant.
     - Necesitas decidir **quién puede entrar en tu aplicación** según los poderes de su credencial.
 
-    Si tu integración es un servicio backend sin usuario presente, consulta en su lugar el [SDK Java M2M](verifier-m2m-sdk-java.md).
+    Si tu integración es un servicio backend sin usuario presente, consulta en su lugar [M2M](../verifier/m2m.md).
 
 ??? info "Requisitos previos"
     - Tu aplicación, registrada como **cliente OIDC** del tenant y funcionando con el login con credencial.
