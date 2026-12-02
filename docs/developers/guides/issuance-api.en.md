@@ -5,7 +5,7 @@ Issue attestations from your backend with a single call and choose how they are 
 [:material-file-document: **Issuance OpenAPI contract**](../api-reference/issuer.en.md#issuance-api){ .md-button .md-button--primary }
 [:material-rocket-launch: Quickstart](../issuer/quickstart.en.md){ .md-button }
 
-??? tip "When to use this guide"
+??? tip "When to use this guide?"
     - Your system already knows **when** it must issue an attestation: an employee joins, a professional registers, a course ends.
     - You want to issue from your own processes, without a person going into the Issuance Portal or the Administration Portal.
     - You need to retry safely, without issuing the same attestation twice.
@@ -14,9 +14,15 @@ Issue attestations from your backend with a single call and choose how they are 
     - An `access_token` from the Verifier, obtained with your machine credential. See [M2M authentication](../issuer/authentication.en.md).
     - The `credential_configuration_id` of each type you will issue, enabled in your tenant, and the data of its `payload`. See the [Type catalog](../issuer/catalog.en.md).
 
+!!! abstract "In summary"
+    1. **[Choose the delivery mode](#step-1-choose-the-delivery-mode)**: `email`, `ui` or `direct`.
+    2. **[Request the issuance](#step-2-request-the-issuance)** with a new idempotency key.
+    3. **Store the identifier** from the `Location` header. With it you query, renew the offer and revoke.
+    4. **[Check when the holder collects it](#know-when-the-holder-collects-the-attestation)** with the Query API.
+
 ---
 
-## The flow, in short
+## How it works
 
 ```mermaid
 sequenceDiagram
@@ -312,6 +318,8 @@ This is defined but not deployed yet:
 
 ---
 
-## Full reference
+## Next steps
 
-All the fields, responses and error codes of the Issuance API are in the [Issuer API reference](../api-reference/issuer.en.md#issuance-api).
+- Check the status of what you issued: [Query](query-api.en.md).
+- Revoke an attestation when it stops being valid: [Revoke](revocation-api.en.md).
+- See all the fields, responses and error codes in the [Issuance API contract](../api-reference/issuer.en.md#issuance-api).

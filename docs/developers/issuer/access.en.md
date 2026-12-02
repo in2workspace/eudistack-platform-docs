@@ -4,6 +4,27 @@ Your system identifies itself to EUDIStack with a **machine credential** (`LEARC
 
 This process is the same in the sandbox and in production. Only the tenant and the environment change.
 
+[:material-key: **M2M authentication**](../verifier/m2m.en.md){ .md-button .md-button--primary }
+[:material-rocket-launch: Quickstart](quickstart.en.md){ .md-button }
+
+??? tip "When to use this guide?"
+    - You will integrate a system with the Issuer or with another EUDIStack API.
+    - You need a new machine credential, or you need to renew the one you have.
+
+??? info "Prerequisites"
+    - `openssl`, and Python 3 with `pip install cryptography`.
+    - A secrets manager or a key store (HSM or KMS) for the private key.
+
+!!! abstract "In summary"
+    1. **[Generate your key pair](#step-1-generate-your-key-pair)** on the P-256 curve.
+    2. **[Send us your data](#step-2-send-us-your-data)** with your public key.
+    3. **[Receive your credential](#step-3-receive-your-credential)** and your `client_id`.
+    4. **[Store the key and the credential](#step-4-store-the-key-and-the-credential)** in your secrets manager.
+
+---
+
+## How it works
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -107,8 +128,14 @@ Ask for the second variant only if your system must issue on behalf of other org
 - Write down the expiry date of the credential and request a new one before it expires. The process is the same; you can reuse the key or generate a new one.
 - If the private key is compromised, tell us so that we revoke the credential.
 
+??? warning "Security considerations"
+    - The private key is the identity of your system. Never send it, not even to EUDIStack.
+    - A JWK with the `d` field contains the private key. Send only `kty`, `crv`, `x` and `y`.
+    - If the private key is compromised, tell us so that we revoke the credential.
+
 ---
 
-## Next step
+## Next steps
 
-With the key and the credential, your system can now [request an access token](authentication.en.md).
+- Request an access token with your credential: [M2M authentication](../verifier/m2m.en.md).
+- Make your first issuance in the sandbox: [Quickstart](quickstart.en.md).

@@ -14,9 +14,15 @@ Emite atestaciones desde tu backend con una sola llamada y elige cómo se entreg
     - Un `access_token` del Verifier, obtenido con tu credencial de máquina. Ver [Autenticación M2M](../issuer/authentication.md).
     - El `credential_configuration_id` de cada tipo que vas a emitir, habilitado en tu tenant, y los datos de su `payload`. Ver el [Catálogo de tipos](../issuer/catalog.md).
 
+!!! abstract "En resumen"
+    1. **[Elige el modo de entrega](#paso-1-elige-el-modo-de-entrega)**: `email`, `ui` o `direct`.
+    2. **[Pide la emisión](#paso-2-pide-la-emision)** con una clave de idempotencia nueva.
+    3. **Guarda el identificador** de la cabecera `Location`. Con él consultas, renuevas la oferta y revocas.
+    4. **[Comprueba cuándo el titular la recoge](#saber-cuando-el-titular-recoge-la-atestacion)** con la API de consulta.
+
 ---
 
-## El flujo, en resumen
+## Cómo funciona
 
 ```mermaid
 sequenceDiagram
@@ -287,7 +293,7 @@ Los errores se devuelven como `application/problem+json` (RFC 9457). Programa tu
 | 500 | `persistence_failed`, `delivery_failed` | Error interno. | Reintenta más tarde con la misma clave. |
 | 503 | `signing_failed`, `status_list_unavailable`, `wallet_delivery_timeout` | Un servicio necesario no está disponible. | Espera `Retry-After` y reintenta con la misma clave. |
 
-??? question "Troubleshooting"
+??? question "Solución de problemas"
 
     | Síntoma | Causa probable | Resolución |
     |---|---|---|
@@ -312,6 +318,8 @@ Esto está definido pero aún no desplegado:
 
 ---
 
-## Referencia completa
+## Siguientes pasos
 
-Todos los campos, respuestas y códigos de error de la API de emisión están en la [referencia de la API del Issuer](../api-reference/issuer.md#api-de-emision).
+- Comprueba el estado de lo emitido: [Consultar](query-api.md).
+- Revoca una atestación cuando deja de ser válida: [Revocar](revocation-api.md).
+- Consulta todos los campos, respuestas y códigos de error en el [contrato de la API de emisión](../api-reference/issuer.md#api-de-emision).

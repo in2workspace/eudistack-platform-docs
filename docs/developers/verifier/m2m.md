@@ -1,16 +1,46 @@
-# C. M2M: tus sistemas ante el Verifier
+# Autenticación M2M
 
 Un sistema sin persona presente pide un `access_token` al **Verifier de su tenant**. Después lo envía en cada llamada a las APIs de EUDIStack, por ejemplo al [Emisor](../issuer/index.md). Se autentica con su credencial de máquina y su clave privada: grant `client_credentials` con `private_key_jwt` (RFC 7523).
 
 No hay alta como cliente. La credencial de máquina es la identidad del sistema, y sus poderes deciden qué puede hacer.
 
+[:material-file-document: **Referencia de la API del Verificador**](../api-reference/verifier.md){ .md-button .md-button--primary }
+[:material-key: Preparar el acceso](../issuer/access.md){ .md-button }
+
+??? tip "¿Cuándo usar esta guía?"
+    - Un sistema tuyo llama a las APIs de EUDIStack sin persona presente, por ejemplo para emitir.
+    - Ya tienes tu credencial de máquina. Si no la tienes, empieza por [Preparar el acceso](../issuer/access.md).
+
 ??? info "Requisitos previos"
     - Tu credencial de máquina (`learcredential.machine.w3c.3`), tu clave privada P-256 y tu `client_id`. Ver [Preparar el acceso](../issuer/access.md).
     - La dirección de tu tenant, por ejemplo `https://sandbox.stg.eudistack.net`.
 
+!!! abstract "En resumen"
+    1. **[Construye el `client_assertion`](#como-se-construye-el-client_assertion)**: una presentación de tu credencial, firmada con tu clave.
+    2. **[Pide el token](#la-peticion)** al Verifier de tu tenant con `client_credentials`.
+    3. **Reutiliza el token** en cada llamada durante 15 minutos. Después, pide otro.
+
 ---
 
-## Elige cómo
+## Cómo funciona
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Tu sistema
+    participant V as Verifier de tu tenant
+    participant A as API de EUDIStack
+
+    S->>S: Firma la presentación y el client_assertion con su clave
+    S->>V: POST /verifier/oidc/token (client_credentials)
+    V->>V: Comprueba la credencial, la firma y el tenant
+    V-->>S: access_token (15 minutos)
+    S->>A: Llamada con Bearer access_token
+```
+
+---
+
+## Elige cómo pedir el token
 
 === "SDK Java"
 
@@ -167,22 +197,6 @@ El Verifier deduce el tenant de la dirección a la que llamas: `sandbox` en `san
 
 ---
 
-## Errores frecuentes
-
-| Respuesta | Causa probable | Qué hacer |
-|---|---|---|
-| `400 invalid_client` | El tenant de la dirección no es el de tu credencial. | Usa la dirección de tu tenant. |
-| `400 invalid_client` | La credencial es `learcredential.machine.sd.1`. | Pide la versión W3C, `learcredential.machine.w3c.3`. |
-| `400 invalid_client` | `aud` no es exactamente la dirección del Verifier, o el JWT ha caducado. | Revisa los claims del `client_assertion` y la hora de tu sistema. |
-| `400 invalid_client` | La firma no es de la clave de la cabecera `jwk`, o `vp_token` va en base64url. | Firma con tu clave privada y codifica `vp_token` en Base64 estándar. |
-| `401` de la API tras un rato | El `access_token` ha caducado (15 minutos). | Pide otro token. |
-
-??? warning "Consideraciones de seguridad"
-    - Llama siempre por `https`. El `client_assertion` vale durante unos minutos: quien lo capture podría usarlo en ese tiempo.
-    - No registres en tus logs el `access_token`, el `client_assertion` ni la clave privada.
-
----
-
 ## SDK Java
 
 [:material-language-java: **`eudistack-verifier-client-java`** en Maven Central](https://central.sonatype.com/artifact/net.eudistack/eudistack-verifier-client-java){ .md-button }
@@ -232,6 +246,23 @@ La configuración desde fichero (`.yaml` o `.properties`) está en el [README de
 
 ---
 
-## Siguiente paso
+## Errores
 
-Con el token, [haz tu primera emisión](../issuer/quickstart.md).
+| HTTP | `error` | Causa | Qué hacer |
+|---|---|---|---|
+| 400 | `invalid_client` | El tenant de la dirección no es el de tu credencial. | Usa la dirección de tu tenant. |
+| 400 | `invalid_client` | La credencial es `learcredential.machine.sd.1`. | Pide la versión W3C, `learcredential.machine.w3c.3`. |
+| 400 | `invalid_client` | `aud` no es exactamente la dirección del Verifier, o el JWT ha caducado. | Revisa los claims del `client_assertion` y la hora de tu sistema. |
+| 400 | `invalid_client` | La firma no es de la clave de la cabecera `jwk`, o `vp_token` va en base64url. | Firma con tu clave privada y codifica `vp_token` en Base64 estándar. |
+| 401 | | La API rechaza el `access_token` porque ha caducado (15 minutos). | Pide otro token. |
+
+??? warning "Consideraciones de seguridad"
+    - Llama siempre por `https`. El `client_assertion` vale durante unos minutos: quien lo capture podría usarlo en ese tiempo.
+    - No registres en tus logs el `access_token`, el `client_assertion` ni la clave privada.
+
+---
+
+## Siguientes pasos
+
+- Haz tu primera emisión con el token: [Inicio rápido](../issuer/quickstart.md).
+- Consulta el `token_endpoint` y sus grants en la [referencia de la API del Verificador](../api-reference/verifier.md).

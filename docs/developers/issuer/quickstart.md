@@ -1,15 +1,28 @@
 # Inicio rápido: tu primera emisión
 
-En unos minutos emites una atestación en el sandbox, la abres en el wallet web y consultas su estado. Usarás `curl` y el script de [M2M](../verifier/m2m.md).
+En unos minutos emites una atestación en el sandbox, la abres en el wallet web y consultas su estado. Usarás `curl` y el script de [Autenticación M2M](../verifier/m2m.md).
+
+[:material-file-document: **Referencia de la API del Emisor**](../api-reference/issuer.md){ .md-button .md-button--primary }
+[:material-cog-transfer: Emitir y entregar](../guides/issuance-api.md){ .md-button }
+
+??? tip "¿Cuándo usar esta guía?"
+    - Quieres ver una emisión completa antes de programar tu integración.
+    - Ya tienes tu credencial de máquina para el tenant `sandbox`.
 
 ??? info "Requisitos previos"
     - Tu credencial de máquina para el tenant `sandbox`, tu clave privada y tu `client_id`. Ver [Preparar el acceso](access.md).
-    - El script `get_token.py` de [M2M](../verifier/m2m.md#script-de-ejemplo-python), con Python 3 y `pip install cryptography requests`.
+    - El script `get_token.py` de [Autenticación M2M](../verifier/m2m.md#script-de-ejemplo-python), con Python 3 y `pip install cryptography requests`.
     - `curl` y `jq`.
+
+!!! abstract "En resumen"
+    1. **[Pide un token](#paso-1-pide-un-token)** con tu credencial de máquina.
+    2. **[Emite una atestación](#paso-2-emite-una-atestacion)** de empleado con `delivery: ui`.
+    3. **[Ábrela en el wallet](#paso-3-abrela-en-el-wallet)** y **[consulta su estado](#paso-4-consulta-su-estado)**.
+    4. **[Renueva la oferta](#paso-5-renueva-la-oferta-si-caduca)** o **[revoca la atestación](#paso-6-revoca-la-atestacion-opcional)**, si lo necesitas.
 
 ---
 
-## 1. Pide un token
+## Paso 1: Pide un token
 
 ```bash
 export TENANT=https://sandbox.stg.eudistack.net
@@ -18,7 +31,9 @@ export TOKEN=$(python get_token.py $TENANT clave-privada.pem credencial.jwt | jq
 
 El token dura 15 minutos. Si una llamada responde 401, repite este paso.
 
-## 2. Emite una atestación
+---
+
+## Paso 2: Emite una atestación
 
 Emite una atestación de empleado (`learcredential.employee.w3c.4`) para ti mismo. Con `delivery: ui`, la API te devuelve la oferta en lugar de enviarla por correo. 
 
@@ -76,7 +91,9 @@ export ID=$(grep -i '^location:' cabeceras.txt | tr -d '\r' | awk -F/ '{print $N
 echo $ID
 ```
 
-## 3. Ábrela en el wallet
+---
+
+## Paso 3: Ábrela en el wallet
 
 Convierte la oferta en un enlace al wallet web del sandbox y ábrelo en el navegador:
 
@@ -87,7 +104,9 @@ jq -r '.responses[0].body.credential_offer_uri' respuesta.json \
 
 Inicia sesión en el wallet y acepta la atestación. Si el wallet te pide un código, te llega por correo. La oferta caduca a los 10 minutos: si caduca, ve al paso 5.
 
-## 4. Consulta su estado
+---
+
+## Paso 4: Consulta su estado
 
 ```bash
 curl -s $TENANT/issuer/api/v1/issuances/$ID -H "Authorization: Bearer $TOKEN" | jq '{id, life_cycle_status}'
@@ -102,7 +121,9 @@ curl -s $TENANT/issuer/api/v1/issuances/$ID -H "Authorization: Bearer $TOKEN" | 
 
 Mientras no la recoges, el estado es `DRAFT`. Cuando la aceptas en el wallet, pasa a `VALID`.
 
-## 5. Si la oferta caduca, renuévala
+---
+
+## Paso 5: Renueva la oferta si caduca
 
 ```bash
 curl -s -X POST $TENANT/issuer/api/v1/issuances/$ID/credential-offer -H "Authorization: Bearer $TOKEN" | jq
@@ -110,7 +131,9 @@ curl -s -X POST $TENANT/issuer/api/v1/issuances/$ID/credential-offer -H "Authori
 
 La respuesta trae un `credential_offer_uri` nuevo. Repite el paso 3 con él.
 
-## 6. Revócala (opcional)
+---
+
+## Paso 6: Revoca la atestación (opcional)
 
 Cuando la atestación está `VALID`, puedes revocarla. Es irreversible:
 
@@ -121,6 +144,10 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST $TENANT/issuer/api/v1/issuances
 ```
 
 La respuesta es `204`, sin cuerpo. El proceso pasa a `REVOKED`.
+
+??? warning "Consideraciones de seguridad"
+    - El token da acceso a las APIs de tu tenant durante 15 minutos. No lo pegues en tickets ni en chats.
+    - Usa solo datos de prueba en el sandbox.
 
 ---
 

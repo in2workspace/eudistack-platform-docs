@@ -110,8 +110,8 @@ plugins:
             Tu primera integración: Your first integration
             Conceptos: Concepts
             Guías: Guides
-            "A. Login en tu aplicación": "A. Login in your application"
-            "B. Tu IdP como broker": "B. Your IdP as a broker"
+            Login en tu aplicación: Login in your application
+            Tu IdP como broker: Your IdP as a broker
             SSO entre aplicaciones: SSO across applications
             API de emisión: Issuance API
             API de consulta: Query API
@@ -258,9 +258,9 @@ nav:
           - Referencia API: developers/api-reference/issuer.md
       - Verificador:
           - developers/verifier/index.md
-          - "A. Login en tu aplicación": developers/verifier/login-app.md
-          - "B. Tu IdP como broker": developers/verifier/idp-broker.md
-          - "C. M2M": developers/verifier/m2m.md
+          - Login en tu aplicación: developers/verifier/login-app.md
+          - Tu IdP como broker: developers/verifier/idp-broker.md
+          - Autenticación M2M: developers/verifier/m2m.md
           - SSO entre aplicaciones: developers/guides/sso-multi-app.md
           - Referencia API: developers/api-reference/verifier.md
       - Sandbox: developers/getting-started/sandbox.md

@@ -1,13 +1,16 @@
-# A. Login in your application
+# Login in your application
 
 Your application is an OpenID Connect client of the Verifier. It uses the Authorization Code Flow with PKCE, as with any OIDC provider. The login screen is what changes: the Verifier asks the user to present their credential with the wallet. If the wallet is on another device, the user scans a QR code. If it is on the same device, the user taps a button.
 
+[:material-file-document: **Verifier API reference**](../api-reference/verifier.en.md){ .md-button .md-button--primary }
+[:material-account-multiple: SSO across applications](../guides/sso-multi-app.en.md){ .md-button }
+
 ??? tip "When to use this guide?"
     - Your application can integrate an OIDC provider (Spring Security, Auth.js, oidc-client-ts, a library certified by the OpenID Foundation…).
-    - Your application does not use its own IdP. If it does, follow [B. Your IdP as broker](idp-broker.en.md).
+    - Your application does not use its own IdP. If it does, follow [Your IdP as a broker](idp-broker.en.md).
 
 ??? info "Prerequisites"
-    - Your application, **registered as a client** of the tenant. See [the registration](index.en.md#client-registration-paths-a-and-b).
+    - Your application, **registered as a client** of the tenant. See [the registration](index.en.md#client-registration).
     - An **OIDC library** with Authorization Code, PKCE `S256` and `ES256` signatures.
     - With a server: an **EC P-256 key pair** and a public URL with your public key in JWKS format.
 
@@ -19,18 +22,7 @@ Your application is an OpenID Connect client of the Verifier. It uses the Author
 
 ---
 
-## Client types
-
-| Type | For whom | Authentication in the redemption | PKCE |
-|---|---|---|---|
-| **Confidential** | Applications with their own server | `private_key_jwt`: a JWT signed in `ES256` with your private key (RFC 7523) | Mandatory, `S256` |
-| **Public** | Applications with no server: SPA or mobile application | None (`none`) | Mandatory, `S256` |
-
-If you have a server, choose the confidential client. The tokens stay on your server, and the redemption needs your private key in addition to the PKCE verifier.
-
----
-
-## The flow
+## How it works
 
 ```mermaid
 sequenceDiagram
@@ -51,6 +43,17 @@ sequenceDiagram
 ```
 
 The Verifier checks the credential before it issues the code. If the credential is revoked or expired, or its issuer is not trusted, the login does not finish and your application receives no code.
+
+---
+
+## Client types
+
+| Type | For whom | Authentication in the redemption | PKCE |
+|---|---|---|---|
+| **Confidential** | Applications with their own server | `private_key_jwt`: a JWT signed in `ES256` with your private key (RFC 7523) | Mandatory, `S256` |
+| **Public** | Applications with no server: SPA or mobile application | None (`none`) | Mandatory, `S256` |
+
+If you have a server, choose the confidential client. The tokens stay on your server, and the redemption needs your private key in addition to the PKCE verifier.
 
 ---
 
@@ -264,7 +267,7 @@ The Verifier returns to your `post_logout_redirect_uri` with the `state`. Delete
 
 ---
 
-## Common errors
+## Errors
 
 | Situation | What happens | What to do |
 |---|---|---|
@@ -277,6 +280,13 @@ The Verifier returns to your `post_logout_redirect_uri` with the `state`. Delete
 | The user does not present their credential in time | Your `redirect_uri` receives `error=access_denied&error_description=login_timeout` with your `state`. | Offer to try again. |
 | The ID Token signature does not validate | Your library rejects the token. | Configure `ES256` and take the keys from the `jwks_uri`. |
 
+??? warning "Security considerations"
+    - Generate a new `state` and a new `nonce` on each login, and check them when the user returns.
+    - Always validate the signature and the claims of the ID Token before you open your session.
+    - Store the private key of your client in a secrets manager. Publish only the public key in your JWKS.
+    - Do not write the tokens, the `client_assertion` or the logout URL to your logs.
+    - Do not create accounts from the ID Token: reject the login when the email belongs to no account.
+
 ---
 
 ## From the testing environment to production
@@ -284,3 +294,10 @@ The Verifier returns to your `post_logout_redirect_uri` with the `state`. Delete
 1. **Testing.** Check the login, the redemption, the validation, the link to your user, the renewal and the logout.
 2. **Production registration.** [Ask support](../../support.en.md) for the registration with your production addresses.
 3. **Go-live.** Change the discovery and the `client_id` in your configuration.
+
+---
+
+## Next steps
+
+- Share the session between your applications: [SSO across applications](../guides/sso-multi-app.en.md).
+- See the endpoints, the grants and the tokens in the [Verifier API reference](../api-reference/verifier.en.md).

@@ -1,11 +1,11 @@
-# Revocation API
+# Revoke
 
 Revoke from your backend an attestation that your organization issued, before it expires: because someone leaves, the data was wrong or the information was compromised. Without going through the Administration Portal.
 
 [:material-file-document: **Revocation OpenAPI contract**](../api-reference/issuer.en.md#revocation-api){ .md-button .md-button--primary }
-[:material-magnify: Query API](query-api.en.md){ .md-button }
+[:material-magnify: Query](query-api.en.md){ .md-button }
 
-??? tip "When to use this guide"
+??? tip "When to use this guide?"
     - Your system knows when an attestation stops being valid: an employee leaves, a professional deregisters, data is corrected.
     - You want to revoke from your own processes, with automatic retries.
 
@@ -14,9 +14,14 @@ Revoke from your backend an attestation that your organization issued, before it
     - The `Onboarding · Execute` power of your tenant. With the organization power you revoke the attestations of your organization; with the tenant power, those of the whole tenant. See [the power of your credential](../issuer/access.en.md#the-power-of-your-credential).
     - The issuance process identifier of the attestation: the one the issuance returned in `Location`, or the `id` that the [Query API](query-api.en.md) gives you.
 
+!!! abstract "In summary"
+    1. **[Find the identifier](#step-1-find-the-identifier)** of the issuance process, if you did not store it.
+    2. **[Revoke the attestation](#step-2-revoke-the-attestation)** with an internal reason.
+    3. **[Retry without fear](#retries)**: a repeated revocation has no effect.
+
 ---
 
-## What revocation does
+## How it works
 
 ```mermaid
 sequenceDiagram
@@ -42,7 +47,13 @@ Only an attestation in `VALID` status can be revoked. An `ISSUED` one, whose val
 
 ---
 
-## Revoke an attestation
+## Step 1: Find the identifier
+
+Store the identifier that the issuance returns in `Location`: it is how you revoke later. If you do not have it, look for it with the [Query API](query-api.en.md): in the listing with the filter `life_cycle_status=VALID`, or with the search by the person. Revoke only the processes in `VALID` status.
+
+---
+
+## Step 2: Revoke the attestation
 
 `POST /issuer/api/v1/issuances/{id}/revocation`
 
@@ -62,8 +73,6 @@ HTTP/1.1 204 No Content
 ```
 
 The response has no body. If you query the [detail](query-api.en.md#issuance-detail), the process is in `REVOKED`.
-
-Store the identifier that the issuance returns in `Location`: it is how you revoke later. If you do not have it, look for it with the [Query API](query-api.en.md): in the listing with the filter `life_cycle_status=VALID`, or with the search by the person. Revoke only the processes in `VALID` status.
 
 ---
 
@@ -100,6 +109,7 @@ Errors are returned as `application/problem+json` (RFC 9457). Base your logic on
 
 ---
 
-## Full reference
+## Next steps
 
-The full Revocation API contract is in the [Issuer API reference](../api-reference/issuer.en.md#revocation-api).
+- Check the process status after you revoke: [Query](query-api.en.md#issuance-detail).
+- See all the fields, responses and error codes in the [Revocation API contract](../api-reference/issuer.en.md#revocation-api).

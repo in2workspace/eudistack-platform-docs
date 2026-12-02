@@ -1,8 +1,31 @@
-# B. Your IdP as broker
+# Your IdP as a broker
 
 Your applications already log in with your IdP (Keycloak, Okta, Entra ID, Authentik…). You register the Verifier in your IdP as an OpenID Connect **external identity provider**. The user chooses "Log in with credential", presents their credential to the Verifier and returns to your IdP. Your IdP links this login to the user's account and opens its own session.
 
 Your applications do not change: they continue to talk to your IdP. For the Verifier, your IdP is one more confidential client.
+
+[:material-file-document: **Verifier API reference**](../api-reference/verifier.en.md){ .md-button .md-button--primary }
+[:material-login: Login in your application](login-app.en.md){ .md-button }
+
+??? tip "When to use this guide?"
+    - Your applications already log in with your IdP: Keycloak, Okta, Entra ID, Authentik…
+    - You want to offer "Log in with credential" without changing your applications.
+    - If your application does not use its own IdP, follow [Login in your application](login-app.en.md).
+
+??? info "Prerequisites"
+    - Your IdP, **registered as a confidential client** of the tenant. See [the registration](index.en.md#client-registration).
+    - An IdP that supports external OIDC providers with PKCE `S256`, `private_key_jwt` and `ES256` signatures. See [Compatibility by IdP](#compatibility-by-idp).
+    - Your users' accounts, already created in your IdP with their email.
+
+!!! abstract "In summary"
+    1. **[Request the registration](index.en.md#client-registration)** of your IdP as a confidential client.
+    2. **[Configure the external provider](#common-configuration)** with `private_key_jwt`, PKCE and `ES256`.
+    3. **[Link each login](#account-linking)** only to accounts that already exist, by email.
+    4. **[Apply your access rule](#your-access-rule)** on each login.
+
+---
+
+## How it works
 
 ```mermaid
 sequenceDiagram
@@ -21,11 +44,6 @@ sequenceDiagram
     IdP->>IdP: Links the login to the user's account
     IdP-->>App: Tokens from your IdP
 ```
-
-??? info "Prerequisites"
-    - Your IdP, **registered as a confidential client** of the tenant. See [the registration](index.en.md#client-registration-paths-a-and-b).
-    - An IdP that supports external OIDC providers with PKCE `S256`, `private_key_jwt` and `ES256` signatures. See [Compatibility by IdP](#compatibility-by-idp).
-    - Your users' accounts, already created in your IdP with their email.
 
 ---
 
@@ -171,3 +189,20 @@ When it is available, the configuration is an *OpenID Connect* source with:
     According to the Microsoft documentation, a custom OIDC provider exists only in **Entra External ID** (customer tenants). It supports `client_secret_post` and `client_secret_jwt`, not `private_key_jwt`. Today the Verifier does not give out secrets.
 
 Entra External ID also requires the `email` claim in the ID Token. The Verifier sends it with the LEARCredentialEmployee.
+
+---
+
+??? warning "Security considerations"
+    - Do not turn on automatic user creation: an email with no account ends in a denial.
+    - Check the organization (`mandator.organizationIdentifier`) on each login.
+    - Do not let the user link other identities from their account console.
+    - Store the private key of your IdP in its key store. Publish only the public key.
+    - Disable the account when the person leaves your organization.
+
+---
+
+## Next steps
+
+- See which attributes the ID Token carries: [Read the attributes](login-app.en.md#step-3-read-the-attributes).
+- See the endpoints and the tokens in the [Verifier API reference](../api-reference/verifier.en.md).
+- When you finish testing, request [the production registration](login-app.en.md#from-the-testing-environment-to-production).

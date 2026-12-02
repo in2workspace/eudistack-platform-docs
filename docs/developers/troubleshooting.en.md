@@ -45,7 +45,7 @@ Common errors during integration and how to resolve them.
     ??? bug "The login always shows the QR code (or `prompt=none` returns `login_required`), even though the user just logged in on another application"
 
         - **Likely cause**: SSO is not enabled for your tenant, or its Verifier's host is not under the configured root domain (`rootDomain`) — without that, the browser doesn't send the session cookie. Your application may also be sending `prompt=login` or a `max_age` lower than the session's age, which force the QR code.
-        - **Solution**: ask the EUDIStack team to review the tenant's SSO configuration. See [Before you start: enabling SSO](guides/sso-multi-app.en.md#before-you-start-enabling-sso).
+        - **Solution**: ask the EUDIStack team to review the tenant's SSO configuration. See [Before you start: turn on SSO](guides/sso-multi-app.en.md#before-you-start-turn-on-sso).
 
     ??? bug "The QR code appears despite a valid SSO session (or `prompt=none` returns `interaction_required`)"
 

@@ -1,16 +1,46 @@
-# C. M2M: your systems with the Verifier
+# M2M authentication
 
 A system with no person present requests an `access_token` from **its tenant's Verifier**. Then it sends it on every call to the EUDIStack APIs, for example to the [Issuer](../issuer/index.en.md). It authenticates with its machine credential and its private key: `client_credentials` grant with `private_key_jwt` (RFC 7523).
 
 There is no client registration. The machine credential is the identity of the system, and its powers decide what it can do.
 
+[:material-file-document: **Verifier API reference**](../api-reference/verifier.en.md){ .md-button .md-button--primary }
+[:material-key: Prepare access](../issuer/access.en.md){ .md-button }
+
+??? tip "When to use this guide?"
+    - A system of yours calls the EUDIStack APIs with no person present, for example to issue.
+    - You already have your machine credential. If you do not, start with [Prepare access](../issuer/access.en.md).
+
 ??? info "Prerequisites"
     - Your machine credential (`learcredential.machine.w3c.3`), your P-256 private key and your `client_id`. See [Prepare access](../issuer/access.en.md).
     - Your tenant address, for example `https://sandbox.stg.eudistack.net`.
 
+!!! abstract "In summary"
+    1. **[Build the `client_assertion`](#how-to-build-the-client_assertion)**: a presentation of your credential, signed with your key.
+    2. **[Request the token](#the-request)** from your tenant's Verifier with `client_credentials`.
+    3. **Reuse the token** on every call for 15 minutes. Then request another one.
+
 ---
 
-## Choose how
+## How it works
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Your system
+    participant V as Verifier of your tenant
+    participant A as EUDIStack API
+
+    S->>S: Signs the presentation and the client_assertion with its key
+    S->>V: POST /verifier/oidc/token (client_credentials)
+    V->>V: Checks the credential, the signature and the tenant
+    V-->>S: access_token (15 minutes)
+    S->>A: Call with Bearer access_token
+```
+
+---
+
+## Choose how to request the token
 
 === "Java SDK"
 
@@ -167,22 +197,6 @@ The Verifier derives the tenant from the address you call: `sandbox` in `sandbox
 
 ---
 
-## Common errors
-
-| Response | Probable cause | What to do |
-|---|---|---|
-| `400 invalid_client` | The tenant of the address is not the tenant of your credential. | Use your tenant address. |
-| `400 invalid_client` | The credential is `learcredential.machine.sd.1`. | Request the W3C version, `learcredential.machine.w3c.3`. |
-| `400 invalid_client` | `aud` is not exactly the Verifier address, or the JWT has expired. | Check the `client_assertion` claims and your system clock. |
-| `400 invalid_client` | The signature is not from the key in the `jwk` header, or `vp_token` is in base64url. | Sign with your private key and encode `vp_token` in standard Base64. |
-| `401` from the API after some time | The `access_token` has expired (15 minutes). | Request another token. |
-
-??? warning "Security considerations"
-    - Always call over `https`. The `client_assertion` is valid for a few minutes: anyone who captures it could use it during that time.
-    - Do not write the `access_token`, the `client_assertion` or the private key to your logs.
-
----
-
 ## Java SDK
 
 [:material-language-java: **`eudistack-verifier-client-java`** on Maven Central](https://central.sonatype.com/artifact/net.eudistack/eudistack-verifier-client-java){ .md-button }
@@ -232,6 +246,23 @@ The configuration from a file (`.yaml` or `.properties`) is in the [SDK README](
 
 ---
 
-## Next step
+## Errors
 
-With the token, [make your first issuance](../issuer/quickstart.en.md).
+| HTTP | `error` | Cause | What to do |
+|---|---|---|---|
+| 400 | `invalid_client` | The tenant of the address is not the tenant of your credential. | Use your tenant address. |
+| 400 | `invalid_client` | The credential is `learcredential.machine.sd.1`. | Request the W3C version, `learcredential.machine.w3c.3`. |
+| 400 | `invalid_client` | `aud` is not exactly the Verifier address, or the JWT has expired. | Check the `client_assertion` claims and your system clock. |
+| 400 | `invalid_client` | The signature is not from the key in the `jwk` header, or `vp_token` is in base64url. | Sign with your private key and encode `vp_token` in standard Base64. |
+| 401 | | The API rejects the `access_token` because it has expired (15 minutes). | Request another token. |
+
+??? warning "Security considerations"
+    - Always call over `https`. The `client_assertion` is valid for a few minutes: anyone who captures it could use it during that time.
+    - Do not write the `access_token`, the `client_assertion` or the private key to your logs.
+
+---
+
+## Next steps
+
+- Make your first issuance with the token: [Quickstart](../issuer/quickstart.en.md).
+- See the `token_endpoint` and its grants in the [Verifier API reference](../api-reference/verifier.en.md).

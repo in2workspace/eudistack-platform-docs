@@ -1,36 +1,28 @@
-# A. Login en tu aplicación
+# Login en tu aplicación
 
 Tu aplicación es cliente OpenID Connect del Verifier. Usa el Authorization Code Flow con PKCE, como con cualquier proveedor OIDC. Lo que cambia es la pantalla de login: el Verifier pide al usuario que presente su credencial con el wallet. Si el wallet está en otro dispositivo, el usuario escanea un QR. Si está en el mismo, pulsa un botón.
 
+[:material-file-document: **Referencia de la API del Verificador**](../api-reference/verifier.md){ .md-button .md-button--primary }
+[:material-account-multiple: SSO entre aplicaciones](../guides/sso-multi-app.md){ .md-button }
+
 ??? tip "¿Cuándo usar esta guía?"
     - Tu aplicación sabe integrar un proveedor OIDC (Spring Security, Auth.js, oidc-client-ts, una librería certificada por la OpenID Foundation…).
-    - Tu aplicación no usa un IdP propio. Si lo usa, sigue [B. Tu IdP como broker](idp-broker.md).
+    - Tu aplicación no usa un IdP propio. Si lo usa, sigue [Tu IdP como broker](idp-broker.md).
 
 ??? info "Requisitos previos"
-    - Tu aplicación, **dada de alta como cliente** del tenant. Ver [el alta](index.md#el-alta-como-cliente-caminos-a-y-b).
+    - Tu aplicación, **dada de alta como cliente** del tenant. Ver [el alta](index.md#el-alta-como-cliente).
     - Una **librería OIDC** con Authorization Code, PKCE `S256` y firmas `ES256`.
     - Con servidor: un **par de claves EC P-256** y una URL pública con tu clave pública en formato JWKS.
 
 !!! abstract "En resumen"
-    1. **[Lanza la autorización](#paso-1-lanzar-la-autorizacion)** con PKCE `S256`, un `state` nuevo y un `nonce`.
-    2. **[Canjea el código](#paso-2-canjear-el-codigo)** y valida el ID Token con las claves del discovery.
-    3. **[Lee los atributos](#paso-3-leer-los-atributos)** y vincula el login con tu usuario.
-    4. **[Mantén y cierra la sesión](#paso-4-mantener-y-cerrar-la-sesion)**.
+    1. **[Lanza la autorización](#paso-1-lanza-la-autorizacion)** con PKCE `S256`, un `state` nuevo y un `nonce`.
+    2. **[Canjea el código](#paso-2-canjea-el-codigo)** y valida el ID Token con las claves del discovery.
+    3. **[Lee los atributos](#paso-3-lee-los-atributos)** y vincula el login con tu usuario.
+    4. **[Mantén y cierra la sesión](#paso-4-manten-y-cierra-la-sesion)**.
 
 ---
 
-## Tipos de cliente
-
-| Tipo | Para quién | Autenticación en el canje | PKCE |
-|---|---|---|---|
-| **Confidencial** | Aplicaciones con servidor propio | `private_key_jwt`: un JWT firmado en `ES256` con tu clave privada (RFC 7523) | Obligatorio, `S256` |
-| **Público** | Aplicaciones sin servidor: SPA o aplicación móvil | Ninguna (`none`) | Obligatorio, `S256` |
-
-Si tienes servidor, elige el cliente confidencial. Los tokens quedan en tu servidor, y el canje necesita tu clave privada además del verificador PKCE.
-
----
-
-## El flujo
+## Cómo funciona
 
 ```mermaid
 sequenceDiagram
@@ -54,7 +46,18 @@ El Verifier comprueba la credencial antes de emitir el código. Si la credencial
 
 ---
 
-## Paso 1: Lanzar la autorización
+## Tipos de cliente
+
+| Tipo | Para quién | Autenticación en el canje | PKCE |
+|---|---|---|---|
+| **Confidencial** | Aplicaciones con servidor propio | `private_key_jwt`: un JWT firmado en `ES256` con tu clave privada (RFC 7523) | Obligatorio, `S256` |
+| **Público** | Aplicaciones sin servidor: SPA o aplicación móvil | Ninguna (`none`) | Obligatorio, `S256` |
+
+Si tienes servidor, elige el cliente confidencial. Los tokens quedan en tu servidor, y el canje necesita tu clave privada además del verificador PKCE.
+
+---
+
+## Paso 1: Lanza la autorización
 
 Redirige el navegador al `authorization_endpoint` del discovery:
 
@@ -82,7 +85,7 @@ GET /verifier/oidc/authorize?
 
 ---
 
-## Paso 2: Canjear el código
+## Paso 2: Canjea el código
 
 El navegador vuelve a tu `redirect_uri` con `code`, `state` e `iss`. Antes de canjear el código:
 
@@ -156,7 +159,7 @@ La respuesta lleva los tres tokens:
 
 ---
 
-## Paso 3: Leer los atributos
+## Paso 3: Lee los atributos
 
 Con la LEARCredentialEmployee, el ID Token lleva estos atributos:
 
@@ -193,7 +196,7 @@ Con la LEARCredentialEmployee, el ID Token lleva estos atributos:
 
 Los datos del ejemplo son sintéticos. Lee solo los claims de esta tabla: no dependas de otros claims del token.
 
-### Vincular el login con tu usuario
+### Vincula el login con tu usuario
 
 El ID Token dice quién es la persona. Tu aplicación decide si es uno de sus usuarios y qué puede hacer:
 
@@ -212,7 +215,7 @@ Una API no puede comprobar `nonce`. Los dos tokens tienen la misma firma y el mi
 
 ---
 
-## Paso 4: Mantener y cerrar la sesión
+## Paso 4: Mantén y cierra la sesión
 
 ### Duración de los tokens
 
@@ -223,13 +226,13 @@ Una API no puede comprobar `nonce`. Los dos tokens tienen la misma firma y el mi
 | Access Token | 15 minutos | Pide uno nuevo con el Refresh Token. |
 | Refresh Token | 12 horas, de un solo uso. Cada renovación da uno nuevo. | Inicia un login nuevo. |
 
-### Guardar los tokens
+### Guarda los tokens
 
 - **Con servidor.** Guarda los tokens solo en el servidor. Al navegador envíale solo tu cookie de sesión, con `HttpOnly`, `Secure` y `SameSite`.
 - **Sin servidor.** Guarda los tokens en memoria. No uses `localStorage` ni `sessionStorage`. En móvil, usa el almacén seguro del sistema (Keychain o Keystore).
 - **Nunca** envíes el Refresh Token a tus APIs ni lo escribas en logs.
 
-### Renovar con el Refresh Token
+### Renueva con el Refresh Token
 
 ```http
 POST /verifier/oidc/token
@@ -249,7 +252,7 @@ Un cliente público omite `client_assertion_type` y `client_assertion`. Cada can
     - La renovación no vuelve a comprobar la credencial. Antes de una operación sensible, pide un login nuevo si el último es antiguo.
     - Un reinicio de la plataforma invalida los Refresh Tokens. Ante cualquier respuesta que no sea `200`, inicia un login nuevo.
 
-### Cerrar la sesión
+### Cierra la sesión
 
 Redirige el navegador al `end_session_endpoint` del discovery:
 
@@ -264,7 +267,7 @@ El Verifier vuelve a tu `post_logout_redirect_uri` con el `state`. Borra la sesi
 
 ---
 
-## Errores frecuentes
+## Errores
 
 | Situación | Qué pasa | Qué hacer |
 |---|---|---|
@@ -277,6 +280,13 @@ El Verifier vuelve a tu `post_logout_redirect_uri` con el `state`. Borra la sesi
 | El usuario no presenta su credencial a tiempo | Tu `redirect_uri` recibe `error=access_denied&error_description=login_timeout` con tu `state`. | Ofrece volver a intentarlo. |
 | La firma del ID Token no valida | Tu librería rechaza el token. | Configura `ES256` y toma las claves del `jwks_uri`. |
 
+??? warning "Consideraciones de seguridad"
+    - Genera un `state` y un `nonce` nuevos en cada login, y compruébalos a la vuelta.
+    - Valida siempre la firma y los claims del ID Token antes de abrir tu sesión.
+    - Guarda la clave privada de tu cliente en un gestor de secretos. Publica en tu JWKS solo la clave pública.
+    - No registres en tus logs los tokens, el `client_assertion` ni la URL de cierre de sesión.
+    - No crees cuentas a partir del ID Token: rechaza el login cuando el email no es de ninguna cuenta.
+
 ---
 
 ## Del entorno de pruebas a producción
@@ -284,3 +294,10 @@ El Verifier vuelve a tu `post_logout_redirect_uri` con el `state`. Borra la sesi
 1. **Pruebas.** Comprueba el login, el canje, la validación, la vinculación con tu usuario, la renovación y el cierre de sesión.
 2. **Alta de producción.** [Pide a soporte](../../support.md) el alta con tus direcciones de producción.
 3. **Puesta en marcha.** Cambia el discovery y el `client_id` en tu configuración.
+
+---
+
+## Siguientes pasos
+
+- Comparte la sesión entre tus aplicaciones: [SSO entre aplicaciones](../guides/sso-multi-app.md).
+- Consulta los endpoints, los grants y los tokens en la [referencia de la API del Verificador](../api-reference/verifier.md).
