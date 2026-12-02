@@ -1,8 +1,11 @@
-# SSO entre aplicaciones del mismo tenant
+# SSO entre aplicaciones
 
 Con el SSO, el usuario presenta su credencial una sola vez. Después, las demás aplicaciones del mismo tenant le dejan entrar sin volver a escanear el QR. Funciona para tus aplicaciones y para las de terceros. Por ejemplo, un portal de gestión propio y el portal de un proveedor.
 
 El Verifier mantiene una **sesión de autenticación del tenant** y la comparte con las aplicaciones que el tenant ha autorizado. El SSO no cambia el contrato OIDC que ya integraste: el login es el mismo y el Verifier decide si hace falta el QR.
+
+[:material-file-document: **Referencia de la API del Verificador**](../api-reference/verifier.md){ .md-button .md-button--primary }
+[:material-login: Login en tu aplicación](../verifier/login-app.md){ .md-button }
 
 ??? tip "¿Cuándo usar esta guía?"
     Utiliza esta guía si:
@@ -11,25 +14,25 @@ El Verifier mantiene una **sesión de autenticación del tenant** y la comparte 
     - Quieres que tus usuarios **entren sin QR** cuando ya se identificaron en otra aplicación del mismo tenant.
     - Necesitas decidir **quién puede entrar en tu aplicación** según los poderes de su credencial.
 
-    Si tu integración es un servicio backend sin usuario presente, consulta en su lugar [M2M](../verifier/m2m.md).
+    Si tu integración es un servicio backend sin usuario presente, consulta en su lugar [Autenticación M2M](../verifier/m2m.md).
 
 ??? info "Requisitos previos"
     - Tu aplicación, registrada como **cliente OIDC** del tenant y funcionando con el login con credencial.
-    - El **SSO activado** en el tenant y tu `client_id` en su **catálogo de aplicaciones elegibles**. Lo hace el equipo de EUDIStack a petición tuya: ver [Antes de empezar](#antes-de-empezar-activar-el-sso).
+    - El **SSO activado** en el tenant y tu `client_id` en su **catálogo de aplicaciones elegibles**. Lo hace el equipo de EUDIStack a petición tuya: ver [Antes de empezar](#antes-de-empezar-activa-el-sso).
     - Una **librería OIDC** que soporte authorization code con PKCE y que permita añadir `prompt` y `max_age` a la petición.
 
 !!! abstract "En resumen"
-    1. **[Pide la activación](#antes-de-empezar-activar-el-sso)** al equipo de EUDIStack con los datos de tu aplicación.
-    2. **[Lanza el login OIDC estándar](#paso-1-lanzar-el-login)**, sin `prompt`. Si hay sesión SSO, recibes el `code` sin QR.
-    3. **[Decide el acceso con los poderes del token](#paso-2-autorizar-con-los-poderes-del-token)**. El Verifier autentica, pero no decide quién entra en tu aplicación.
-    4. **[Cierra sesión a través del Verifier](#paso-3-cerrar-sesion)** y escucha los avisos de logout de las demás aplicaciones.
+    1. **[Pide la activación](#antes-de-empezar-activa-el-sso)** al equipo de EUDIStack con los datos de tu aplicación.
+    2. **[Lanza el login OIDC estándar](#paso-1-lanza-el-login)**, sin `prompt`. Si hay sesión SSO, recibes el `code` sin QR.
+    3. **[Decide el acceso con los poderes del token](#paso-2-autoriza-con-los-poderes-del-token)**. El Verifier autentica, pero no decide quién entra en tu aplicación.
+    4. **[Cierra sesión a través del Verifier](#paso-3-cierra-la-sesion)** y escucha los avisos de logout de las demás aplicaciones.
 
 !!! info "Desde la versión 3.4.0 del Verifier"
     Hasta la versión 3.3, el Verifier solo reutilizaba la sesión cuando la petición llevaba `prompt=none`. Por eso cada aplicación tenía que pedir primero el login en silencio. Desde la 3.4.0 basta con el login estándar. Si tu aplicación ya hace el intento con `prompt=none`, sigue funcionando igual.
 
 ---
 
-## El SSO, en resumen
+## Cómo funciona
 
 El Verifier crea la sesión SSO en el primer login con credencial, sea en la aplicación que sea. La guarda en una cookie asociada al dominio raíz del tenant. El navegador presenta esa cookie al Verifier en cada login, venga de la aplicación que venga.
 
@@ -75,7 +78,7 @@ El usuario puede presentar la credencial desde el móvil. En ese caso, el Verifi
 
 ---
 
-## Antes de empezar: activar el SSO
+## Antes de empezar: activa el SSO
 
 El SSO no es autoservicio. Lo activa el equipo de EUDIStack para cada tenant y cada aplicación.
 
@@ -87,10 +90,10 @@ El SSO no es autoservicio. Lo activa el equipo de EUDIStack para cada tenant y c
 | Dominio raíz | `miorganizacion.eudistack.net` | Es el dominio de la cookie de sesión. El host del Verifier del tenant debe colgar de él. Si el tenant ya tiene SSO, ya está configurado. |
 | `client_id` de cada aplicación | `portal-gestion` | Para darla de alta en el catálogo de aplicaciones elegibles. |
 | `redirect_uri` | `https://gestion.miorganizacion.eudistack.net/callback` | Ya registrado para el login con credencial. Revísalo si ha cambiado. |
-| `post_logout_redirect_uri` | `https://gestion.miorganizacion.eudistack.net/` | A dónde vuelve el usuario tras el [logout](#paso-3-cerrar-sesion). |
+| `post_logout_redirect_uri` | `https://gestion.miorganizacion.eudistack.net/` | A dónde vuelve el usuario tras el [logout](#paso-3-cierra-la-sesion). |
 | `backchannel_logout_uri` (recomendado) | `https://gestion.miorganizacion.eudistack.net/backchannel-logout` | Para recibir los logouts hechos en otras aplicaciones. HTTPS obligatorio. |
 | Duración de la sesión (opcional) | 4 h de vida, 15 min de inactividad | Solo si no te sirven los [valores por defecto](#duracion-de-la-sesion). |
-| Poderes que exige tu aplicación | `domain · MIORGANIZACION · Support · Read` | No lo configuramos nosotros. Pero ayuda a comprobar que tus usuarios tienen credenciales con esos poderes. Ver [Paso 2](#paso-2-autorizar-con-los-poderes-del-token). |
+| Poderes que exige tu aplicación | `domain · MIORGANIZACION · Support · Read` | No lo configuramos nosotros. Pero ayuda a comprobar que tus usuarios tienen credenciales con esos poderes. Ver [Paso 2](#paso-2-autoriza-con-los-poderes-del-token). |
 
 **2. Espera la confirmación.** El equipo activa `ssoEnabled` en el tenant y configura el dominio raíz. También da de alta tu `client_id` en el catálogo.
 
@@ -101,7 +104,7 @@ El SSO no es autoservicio. Lo activa el equipo de EUDIStack para cada tenant y c
 
 ---
 
-## Paso 1: lanzar el login
+## Paso 1: Lanza el login
 
 Lanza la petición de autorización estándar (authorization code + PKCE), sin `prompt`. El Verifier decide si hace falta el QR:
 
@@ -125,7 +128,7 @@ GET /verifier/oidc/authorize?
   code_challenge_method=S256
 ```
 
-Canjea el `code` en el endpoint de token como en el login con credencial. Recibes un `id_token` y un `access_token`. Guarda el `sid` del `id_token`: lo necesitarás para el [logout](#paso-3-cerrar-sesion).
+Canjea el `code` en el endpoint de token como en el login con credencial. Recibes un `id_token` y un `access_token`. Guarda el `sid` del `id_token`: lo necesitarás para el [logout](#paso-3-cierra-la-sesion).
 
 !!! warning "Genera un `state` nuevo y aleatorio en cada petición"
     El Verifier identifica cada login en curso por su `state`. Un login con QR puede estar en curso hasta 10 minutos. Si tu aplicación lanza un login con QR con un `state` que todavía está en curso, el Verifier lo rechaza. Responde con `invalid_request: state already in use` y muestra su página de error. En un tenant con SSO, el Verifier admite una excepción: el reintento desde el mismo navegador, con el mismo `client_id` y el mismo `redirect_uri`. Las librerías OIDC habituales ya generan un `state` distinto en cada petición. No uses valores fijos ni predecibles.
@@ -168,14 +171,14 @@ Añade `prompt=none` a la petición anterior y gestiona la respuesta:
 |---|---|---|
 | `?code=...` | Hay sesión SSO vigente y tu aplicación está en el catálogo. | Canjea el `code` como en el flujo normal. |
 | `?error=login_required` | No hay sesión SSO utilizable: nunca se estableció, caducó o es de otro tenant. También si es más antigua que el `max_age` que enviaste o si el tenant no tiene SSO. | Trata al usuario como no autenticado. Cuando tenga que entrar, lanza el login sin `prompt`. |
-| `?error=interaction_required` | Hay sesión SSO vigente, pero tu `client_id` no está en el catálogo. | Igual que `login_required`, y revisa los [requisitos](#antes-de-empezar-activar-el-sso). |
+| `?error=interaction_required` | Hay sesión SSO vigente, pero tu `client_id` no está en el catálogo. | Igual que `login_required`, y revisa los [requisitos](#antes-de-empezar-activa-el-sso). |
 
 !!! warning "Un solo intento, con redirección de página completa"
     Lanza el intento con `prompt=none` **una sola vez** por carga de la aplicación. Guarda una marca, por ejemplo en `sessionStorage`. Así no entras en un bucle de redirecciones si el Verifier responde con error. Haz el intento con una redirección normal del navegador. El Verifier no permite cargar sus páginas dentro de un iframe. Si tu librería OIDC hace el login silencioso en un iframe oculto (*silent renew*), desactívalo.
 
 ---
 
-## Paso 2: autorizar con los poderes del token
+## Paso 2: Autoriza con los poderes del token
 
 El Verifier **autentica** al usuario. En el login con QR comprueba tres cosas: que su credencial es válida, que la emitió un emisor de confianza y que no está revocada. **No decide** si el usuario puede entrar en tu aplicación. Cualquier persona con una credencial válida del tenant puede completar el login. Con SSO, además, lo hará sin QR. Cada aplicación decide quién entra y qué puede hacer, según los poderes que trae el token.
 
@@ -266,7 +269,7 @@ function hasPower(powers: Power[], tenant: string, fn: string, action: string): 
 
 ---
 
-## Paso 3: cerrar sesión
+## Paso 3: Cierra la sesión
 
 Hay dos sesiones, y cada una la controla alguien distinto:
 
@@ -352,16 +355,16 @@ La aplicación que inició el logout no recibe este aviso.
 
 ---
 
-## Manejo de errores
+## Errores
 
 Toda respuesta del Verifier en tu `redirect_uri`, de éxito o de error, conserva la query que ya tenga el `redirect_uri` registrado. Además, añade `state` (el de tu petición) e `iss`. En caso de error, añade también `error` y `error_description`:
 
-| `error` | Cuándo llega | Qué hace tu aplicación |
+| `error` | Causa | Qué hacer |
 |---|---|---|
-| `login_required` | Con `prompt=none`: no hay sesión SSO utilizable. | Tratar al usuario como no autenticado. |
-| `interaction_required` | Con `prompt=none`: hay sesión, pero tu `client_id` no está en el catálogo. | Igual que `login_required`, y revisar el alta en el catálogo. |
-| `invalid_request` | `prompt` combina `none` con otro valor, o `max_age` está mal formado. | Corregir la petición. |
-| `access_denied` | En el login con QR: el usuario no presentó la credencial a tiempo (120 segundos por defecto). O, en un tenant con SSO, el login no se cerró en el navegador que lo inició. Las causas son cookies bloqueadas o un login completado desde otro navegador. El Verifier no entrega ni el `code` ni la sesión SSO. | Tratarlo como un login fallido y permitir reintentarlo. |
+| `login_required` | Con `prompt=none`: no hay sesión SSO utilizable. | Trata al usuario como no autenticado. |
+| `interaction_required` | Con `prompt=none`: hay sesión, pero tu `client_id` no está en el catálogo. | Igual que con `login_required`. Revisa el alta en el catálogo. |
+| `invalid_request` | `prompt` combina `none` con otro valor, o `max_age` está mal formado. | Corrige la petición. |
+| `access_denied` | En el login con QR: el usuario no presentó la credencial a tiempo (120 segundos por defecto). O, en un tenant con SSO, el login no se cerró en el navegador que lo inició. Las causas son cookies bloqueadas o un login completado desde otro navegador. El Verifier no entrega ni el `code` ni la sesión SSO. | Trátalo como un login fallido y ofrece reintentarlo. |
 
 `error_description` es un texto fijo en inglés (p.ej. `max_age must be a non-negative integer`). Es informativo: no lo muestres tal cual al usuario.
 
@@ -369,7 +372,7 @@ Toda respuesta del Verifier en tu `redirect_uri`, de éxito o de error, conserva
 
 Una petición puede no superar la validación del cliente, del `redirect_uri` registrado o del request object. En ese caso, el Verifier responde con un error propio y **nunca** redirige a tu `redirect_uri`. Un `client_id` desconocido recibe un error HTTP 400. Un `redirect_uri` no registrado o un request object incoherente reciben la página de error del Verifier.
 
-??? question "Troubleshooting"
+??? question "Solución de problemas"
 
     | Síntoma | Causa probable | Resolución |
     |---|---|---|
@@ -414,7 +417,7 @@ En un tenant con SSO activado, el `id_token` incluye el claim `sid` en **cualqui
 | `sid` | Identifica la sesión SSO compartida. Todas las aplicaciones que usan la sesión reciben el mismo valor, también la del primer login. Es el mismo valor que llega en el `logout_token`. **Trátalo como un secreto**: hoy coincide con el valor de la cookie de sesión SSO. No lo expongas en URLs, logs ni en el navegador. |
 | `auth_time` | El momento del login con credencial. No cambia en los logins que reutilizan la sesión. |
 | `acr` | Vale siempre `"0"`: el Verifier no declara un nivel de garantía en el `id_token`. |
-| `power` | Los poderes del mandato. Ver [Paso 2](#paso-2-autorizar-con-los-poderes-del-token). |
+| `power` | Los poderes del mandato. Ver [Paso 2](#paso-2-autoriza-con-los-poderes-del-token). |
 
 ### Contenido del logout_token
 
@@ -452,3 +455,10 @@ La sesión SSO caduca en cuanto llega a **cualquiera** de estos dos límites. El
 | Inactividad | 30 minutos sin uso | 5 min – 60 min |
 
 Tras la caducidad, el login vuelve a mostrar el QR (y `prompt=none` recibe `login_required`). Tu aplicación debe estar preparada para ello en cualquier momento, no solo en el primer acceso del día.
+
+---
+
+## Siguientes pasos
+
+- Revisa el login con credencial de tu aplicación: [Login en tu aplicación](../verifier/login-app.md).
+- Consulta los endpoints y los tokens en la [referencia de la API del Verificador](../api-reference/verifier.md).

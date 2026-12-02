@@ -2,6 +2,8 @@
 
 The EUDIStack Issuer signs digital attestations on behalf of your organization and delivers them to their holders. Your system uses it through the API, without going through the Issuance Portal or the Administration Portal. This section explains everything you need to integrate it, in the order you will need it.
 
+---
+
 ## What you can do
 
 | Operation | What for | API |
@@ -12,6 +14,34 @@ The EUDIStack Issuer signs digital attestations on behalf of your organization a
 | **Revoke** | Invalidate a valid attestation, for example when an employee leaves. | [Revoke](../guides/revocation-api.en.md) |
 
 Verifiers check if an attestation is still valid in the **status lists** that the Issuer publishes. Your system does not have to do anything with them: revocation updates them.
+
+---
+
+## How your system fits
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Your system
+    participant V as Your tenant's Verifier
+    participant I as Your tenant's Issuer
+    participant W as Holder's wallet
+
+    S->>V: Requests a token with its machine credential
+    V-->>S: access_token
+    S->>I: Issues (Bearer access_token)
+    I-->>S: 200 + Location
+    I-)W: Offer by email or through your application
+    W->>I: Collects the attestation (OpenID4VCI)
+    S->>I: Queries or revokes with the Location identifier
+```
+
+- Your system identifies itself with a **machine credential** that we issue to you when you sign up. There is no user, no password and no shared secret.
+- The **tenant** is your space in EUDIStack. It comes from the address: `https://<tenant>.stg.eudistack.net` in the test environment and `https://<tenant>.eudistack.net` in production. Do not send a tenant header.
+- What you can do depends on the **powers** of your machine credential.
+- The wallet and the Issuer talk to each other with OpenID4VCI. Your system does not call those endpoints.
+
+---
 
 ## The life cycle of an attestation
 
@@ -43,6 +73,8 @@ stateDiagram-v2
 | `WITHDRAWN` | Issuance withdrawn before the holder collected it. |
 | `ARCHIVED` | Process finished and archived. |
 
+---
+
 ## The three delivery modes
 
 | Mode | What EUDIStack does | When to use it |
@@ -53,31 +85,9 @@ stateDiagram-v2
 
 With `email` and `ui`, the holder's wallet proves that it controls its key when it collects the attestation. With `direct`, there is no wallet: the types that require that proof do not accept `direct`. The [type catalog](catalog.en.md) shows which modes each type accepts.
 
-## How your system fits in
+---
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant S as Your system
-    participant V as Your tenant's Verifier
-    participant I as Your tenant's Issuer
-    participant W as Holder's wallet
-
-    S->>V: Requests a token with its machine credential
-    V-->>S: access_token
-    S->>I: Issues (Bearer access_token)
-    I-->>S: 200 + Location
-    I-)W: Offer by email or through your application
-    W->>I: Collects the attestation (OpenID4VCI)
-    S->>I: Queries or revokes with the Location identifier
-```
-
-- Your system identifies itself with a **machine credential** that we issue to you when you sign up. There is no user, no password and no shared secret.
-- The **tenant** is your space in EUDIStack. It comes from the address: `https://<tenant>.stg.eudistack.net` in the test environment and `https://<tenant>.eudistack.net` in production. Do not send a tenant header.
-- What you can do depends on the **powers** of your machine credential.
-- The wallet and the Issuer talk to each other with OpenID4VCI. Your system does not call those endpoints.
-
-## Your path
+## Your journey
 
 1. **[Prepare access](access.en.md)**: generate your key pair and request your machine credential.
 2. **[Authenticate](authentication.en.md)**: get an `access_token` from the Verifier, over HTTP or with the [Java SDK](../verifier/m2m.en.md#java-sdk).

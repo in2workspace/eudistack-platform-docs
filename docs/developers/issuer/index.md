@@ -2,6 +2,8 @@
 
 El Emisor (Issuer) de EUDIStack firma atestaciones digitales en nombre de tu organización y las entrega a sus titulares. Tu sistema lo usa por API, sin pasar por el Portal de Emisión ni por el Portal de Administración. Esta sección te explica todo lo que necesitas para integrarlo, en el orden en que lo vas a necesitar.
 
+---
+
 ## Qué puedes hacer
 
 | Operación | Para qué | API |
@@ -12,6 +14,34 @@ El Emisor (Issuer) de EUDIStack firma atestaciones digitales en nombre de tu org
 | **Revocar** | Invalidar una atestación vigente, por ejemplo por una baja. | [Revocar](../guides/revocation-api.md) |
 
 Los verificadores comprueban si una atestación sigue vigente en las **listas de estado** que publica el Emisor. Tu sistema no tiene que hacer nada con ellas: la revocación las actualiza.
+
+---
+
+## Cómo encaja tu sistema
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Tu sistema
+    participant V as Verifier de tu tenant
+    participant I as Emisor de tu tenant
+    participant W as Wallet del titular
+
+    S->>V: Pide un token con su credencial de máquina
+    V-->>S: access_token
+    S->>I: Emite (Bearer access_token)
+    I-->>S: 200 + Location
+    I-)W: Oferta por correo o mediante tu aplicación
+    W->>I: Recoge la atestación (OpenID4VCI)
+    S->>I: Consulta o revoca con el identificador de Location
+```
+
+- Tu sistema se identifica con una **credencial de máquina** que te emitimos al darte de alta. No hay usuario ni contraseña ni secreto compartido.
+- El **tenant** es tu espacio en EUDIStack. Sale de la dirección: `https://<tenant>.stg.eudistack.net` en pruebas y `https://<tenant>.eudistack.net` en producción. No envíes ninguna cabecera de tenant.
+- Lo que puedes hacer depende de los **poderes** de tu credencial de máquina.
+- El wallet y el Emisor hablan entre ellos con OpenID4VCI. Tu sistema no llama a esos endpoints.
+
+---
 
 ## El ciclo de vida de una atestación
 
@@ -43,6 +73,8 @@ stateDiagram-v2
 | `WITHDRAWN` | Emisión retirada antes de que el titular la recogiera. |
 | `ARCHIVED` | Proceso terminado y archivado. |
 
+---
+
 ## Los tres modos de entrega
 
 | Modo | Qué hace EUDIStack | Cuándo usarlo |
@@ -53,29 +85,7 @@ stateDiagram-v2
 
 Con `email` y `ui`, el wallet del titular demuestra que controla su clave al recoger la atestación. Con `direct`, no hay wallet: los tipos que exigen esa prueba no admiten `direct`. El [catálogo de tipos](catalog.md) indica qué modos admite cada tipo.
 
-## Cómo encaja tu sistema
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant S as Tu sistema
-    participant V as Verifier de tu tenant
-    participant I as Emisor de tu tenant
-    participant W as Wallet del titular
-
-    S->>V: Pide un token con su credencial de máquina
-    V-->>S: access_token
-    S->>I: Emite (Bearer access_token)
-    I-->>S: 200 + Location
-    I-)W: Oferta por correo o mediante tu aplicación
-    W->>I: Recoge la atestación (OpenID4VCI)
-    S->>I: Consulta o revoca con el identificador de Location
-```
-
-- Tu sistema se identifica con una **credencial de máquina** que te emitimos al darte de alta. No hay usuario ni contraseña ni secreto compartido.
-- El **tenant** es tu espacio en EUDIStack. Sale de la dirección: `https://<tenant>.stg.eudistack.net` en pruebas y `https://<tenant>.eudistack.net` en producción. No envíes ninguna cabecera de tenant.
-- Lo que puedes hacer depende de los **poderes** de tu credencial de máquina.
-- El wallet y el Emisor hablan entre ellos con OpenID4VCI. Tu sistema no llama a esos endpoints.
+---
 
 ## Tu recorrido
 

@@ -1,4 +1,4 @@
-# Issuer API
+# Referencia de la API del Emisor
 
 APIs del emisor de EUDIStack para los sistemas que se integran con él: emitir atestaciones, consultar lo emitido, revocarlo y comprobar su estado. Esta página publica el contrato de cada API, el mismo para todos los clientes. Cómo usarlas paso a paso está en [Integrar con el Emisor](../issuer/index.md).
 
@@ -30,6 +30,7 @@ Los contratos describen lo que está desplegado en el entorno `stg`.
 
 ## API de emisión
 
+[:material-book-open-variant: Guía: Emitir y entregar](../guides/issuance-api.md){ .md-button }
 [:material-download: Descargar OpenAPI](openapi/issuer-issuance.yaml){ .md-button download="issuer-issuance.yaml" }
 
 <swagger-ui src="openapi/issuer-issuance.yaml"/>
@@ -38,7 +39,7 @@ Los contratos describen lo que está desplegado en el entorno `stg`.
 
 ## API de consulta
 
-[:material-book-open-variant: Guía de la API de consulta](../guides/query-api.md){ .md-button }
+[:material-book-open-variant: Guía: Consultar](../guides/query-api.md){ .md-button }
 [:material-download: Descargar OpenAPI](openapi/issuer-query.yaml){ .md-button download="issuer-query.yaml" }
 
 <swagger-ui src="openapi/issuer-query.yaml"/>
@@ -47,7 +48,7 @@ Los contratos describen lo que está desplegado en el entorno `stg`.
 
 ## API de revocación
 
-[:material-book-open-variant: Guía de la API de revocación](../guides/revocation-api.md){ .md-button }
+[:material-book-open-variant: Guía: Revocar](../guides/revocation-api.md){ .md-button }
 [:material-download: Descargar OpenAPI](openapi/issuer-revocation.yaml){ .md-button download="issuer-revocation.yaml" }
 
 <swagger-ui src="openapi/issuer-revocation.yaml"/>

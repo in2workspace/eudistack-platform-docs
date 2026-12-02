@@ -45,7 +45,7 @@ Errores frecuentes durante la integración y cómo resolverlos.
     ??? bug "El login muestra siempre el QR (o `prompt=none` devuelve `login_required`), aunque el usuario acaba de hacer login en otra aplicación"
 
         - **Causa probable**: el SSO no está habilitado para tu tenant, o el host de su Verifier no cuelga del dominio raíz configurado (`rootDomain`) — sin eso, el navegador no envía la cookie de sesión. También puede que tu aplicación envíe `prompt=login` o un `max_age` menor que la antigüedad de la sesión, que fuerzan el QR.
-        - **Solución**: pide al equipo de EUDIStack que revise la configuración del SSO del tenant. Ver [Antes de empezar: activar el SSO](guides/sso-multi-app.md#antes-de-empezar-activar-el-sso).
+        - **Solución**: pide al equipo de EUDIStack que revise la configuración del SSO del tenant. Ver [Antes de empezar: activa el SSO](guides/sso-multi-app.md#antes-de-empezar-activa-el-sso).
 
     ??? bug "Con sesión SSO vigente aparece el QR (o `prompt=none` devuelve `interaction_required`)"
 

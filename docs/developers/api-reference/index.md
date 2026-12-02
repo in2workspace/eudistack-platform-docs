@@ -4,13 +4,13 @@ Las APIs públicas de EUDIStack están organizadas por servicio. Cada una se exp
 
 <div class="grid cards" markdown>
 
--   :material-certificate-outline: [**Issuer API**](issuer.md)
+-   :material-certificate-outline: [**API del Emisor**](issuer.md)
 
     Emisión, consulta y revocación de atestaciones, y listas de estado. Contratos OpenAPI interactivos.
 
--   :material-shield-check: [**Verifier API**](verifier.md)
+-   :material-shield-check: [**API del Verificador**](verifier.md)
 
-    Solicitudes de presentación (OID4VP), validación de credenciales.
+    Proveedor OpenID Connect: endpoints, grants, tokens y errores.
 
 </div>
 

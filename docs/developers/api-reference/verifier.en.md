@@ -1,13 +1,19 @@
-# Verifier API
+# Verifier API reference
 
-The Verifier is an OpenID Connect provider. Its contract is the OpenID Connect and OAuth 2.0 contract: it has no API of its own for integrators. All its endpoints come from the discovery document of your tenant.
+The Verifier is an OpenID Connect provider. Its contract is the OpenID Connect and OAuth 2.0 contract: it has no API of its own for integrators. This page summarizes the endpoints, the grants and the tokens. For step-by-step use, see [Integrate with the Verifier](../verifier/index.en.md).
 
-```text
-https://<tenant>.stg.eudistack.net/verifier/.well-known/openid-configuration   (testing)
-https://<tenant>.eudistack.net/verifier/.well-known/openid-configuration       (production)
-```
+[:material-book-open-variant: **Integrate with the Verifier**](../verifier/index.en.md){ .md-button .md-button--primary }
+[:material-key: M2M authentication](../verifier/m2m.en.md){ .md-button }
 
-[:material-book-open-variant: Integrate with the Verifier](../verifier/index.en.md){ .md-button }
+## Before you start
+
+| | |
+|---|---|
+| Discovery | `https://<tenant>.eudistack.net/verifier/.well-known/openid-configuration` in production and `https://<tenant>.stg.eudistack.net/verifier/.well-known/openid-configuration` in the test environment. All endpoints and keys come from it. |
+| Client authentication | `private_key_jwt` (RFC 7523) for a confidential client and none for a public client. In M2M, `private_key_jwt` with the machine credential. |
+| Tenant | EUDIStack derives it from the address. Do not send a tenant header. |
+| Token signature | `ES256` (EC P-256), with the keys from the `jwks_uri`. |
+| Errors | The OAuth 2.0 errors (RFC 6749 §5.2), in JSON. See [Errors](#errors). |
 
 ---
 
@@ -16,10 +22,10 @@ https://<tenant>.eudistack.net/verifier/.well-known/openid-configuration       (
 | Endpoint | Path | What it is for | Guide |
 |---|---|---|---|
 | Discovery | `/verifier/.well-known/openid-configuration` | Endpoints, keys and capabilities of the Verifier. | All |
-| `authorization_endpoint` | `/verifier/oidc/authorize` | Starts the credential login. | [A](../verifier/login-app.en.md), [B](../verifier/idp-broker.en.md) |
-| `token_endpoint` | `/verifier/oidc/token` | Redeems the code, renews with the Refresh Token and issues M2M tokens. | [A](../verifier/login-app.en.md), [B](../verifier/idp-broker.en.md), [C](../verifier/m2m.en.md) |
-| `jwks_uri` | `/verifier/oidc/jwks` | Public keys to validate the tokens. EC P-256, `ES256`. | [A](../verifier/login-app.en.md) |
-| `end_session_endpoint` | `/verifier/oidc/logout` | Closes the session (OpenID Connect RP-Initiated Logout). Requires `id_token_hint`. | [A](../verifier/login-app.en.md) |
+| `authorization_endpoint` | `/verifier/oidc/authorize` | Starts the credential login. | [Login in your application](../verifier/login-app.en.md), [Your IdP as a broker](../verifier/idp-broker.en.md) |
+| `token_endpoint` | `/verifier/oidc/token` | Redeems the code, renews with the Refresh Token and issues M2M tokens. | [Login in your application](../verifier/login-app.en.md), [Your IdP as a broker](../verifier/idp-broker.en.md), [M2M authentication](../verifier/m2m.en.md) |
+| `jwks_uri` | `/verifier/oidc/jwks` | Public keys to validate the tokens. EC P-256, `ES256`. | [Login in your application](../verifier/login-app.en.md) |
+| `end_session_endpoint` | `/verifier/oidc/logout` | Closes the session (OpenID Connect RP-Initiated Logout). Requires `id_token_hint`. | [Login in your application](../verifier/login-app.en.md) |
 
 The discovery also publishes `userinfo_endpoint`, `revocation_endpoint`, `introspection_endpoint` and `device_authorization_endpoint`. They are not documented for integration: do not depend on them. Read the attributes from the ID Token.
 
@@ -55,5 +61,5 @@ The `token_endpoint` responds with the OAuth 2.0 errors (RFC 6749 §5.2) in JSON
 
 Each guide gives the common cases and what to do:
 
-- [Login errors](../verifier/login-app.en.md#common-errors)
-- [M2M errors](../verifier/m2m.en.md#common-errors)
+- [Login errors](../verifier/login-app.en.md#errors)
+- [M2M errors](../verifier/m2m.en.md#errors)

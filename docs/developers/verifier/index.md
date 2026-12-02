@@ -2,13 +2,44 @@
 
 El Verificador (Verifier) de EUDIStack es un proveedor de identidad OpenID Connect. Tus usuarios inician sesión presentando una credencial verificable desde su wallet, sin usuario ni contraseña. El Verifier comprueba la credencial y entrega a tu sistema un ID Token con los atributos verificados.
 
-Tu sistema no habla nunca con el wallet. Integras un proveedor OIDC estándar.
+---
 
-El Verifier también emite tokens para tus sistemas, sin persona presente: es la autenticación M2M.
+## Qué puedes hacer
+
+| Operación | Para qué | Guía |
+|---|---|---|
+| **Login en tu aplicación** | Tus usuarios entran en tu aplicación con su credencial, sin contraseña. | [Login en tu aplicación](login-app.md) |
+| **Login en tu IdP** | Tu IdP ofrece "Entrar con credencial" y vincula el login con la cuenta del usuario. | [Tu IdP como broker](idp-broker.md) |
+| **SSO** | El usuario presenta su credencial una vez y entra en las demás aplicaciones del tenant. | [SSO entre aplicaciones](../guides/sso-multi-app.md) |
+| **Autenticación M2M** | Tus sistemas piden un token para llamar a las APIs de EUDIStack, sin persona presente. | [Autenticación M2M](m2m.md) |
 
 ---
 
-## Elige cómo integrarte
+## Cómo encaja tu sistema
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Tu aplicación o tu IdP
+    participant V as Verifier de tu tenant
+    participant W as Wallet del usuario
+
+    S->>V: Redirige al login (OpenID Connect)
+    W->>V: Presenta la credencial (OpenID4VP)
+    V->>V: Comprueba la credencial
+    V-->>S: Vuelve con el código
+    S->>V: Canjea el código
+    V-->>S: ID Token con los atributos verificados
+```
+
+- Tu sistema no habla nunca con el wallet. Integras un proveedor OIDC estándar.
+- El **tenant** sale de la dirección: `https://<tenant>.stg.eudistack.net/verifier` en pruebas y `https://<tenant>.eudistack.net/verifier` en producción.
+- El Verifier dice quién es la persona. Tu aplicación o tu IdP decide qué puede hacer.
+- El Verifier también emite tokens para tus sistemas, sin persona presente: es la autenticación M2M.
+
+---
+
+## Elige tu camino
 
 ```mermaid
 flowchart TD
@@ -20,17 +51,17 @@ flowchart TD
 
 | Camino | Para quién | Qué haces |
 |---|---|---|
-| **[A. Login en tu aplicación](login-app.md)** | Una aplicación web, una SPA o una aplicación móvil sin IdP propio. | Tu aplicación es cliente OIDC del Verifier. Valida el ID Token y abre su propia sesión. |
-| **[B. Tu IdP como broker](idp-broker.md)** | Una organización cuyas aplicaciones ya inician sesión con su IdP. | Registras el Verifier como proveedor de identidad externo en tu IdP. Vinculas cada login con la cuenta del usuario en tu IdP. Tus aplicaciones no cambian. |
-| **[C. M2M](m2m.md)** | Un sistema que llama a las APIs de EUDIStack sin persona presente. | Tu sistema pide un token al Verifier con su credencial de máquina y su clave privada. |
+| **[Login en tu aplicación](login-app.md)** | Una aplicación web, una SPA o una aplicación móvil sin IdP propio. | Tu aplicación es cliente OIDC del Verifier. Valida el ID Token y abre su propia sesión. |
+| **[Tu IdP como broker](idp-broker.md)** | Una organización cuyas aplicaciones ya inician sesión con su IdP. | Registras el Verifier como proveedor de identidad externo en tu IdP. Vinculas cada login con la cuenta del usuario en tu IdP. Tus aplicaciones no cambian. |
+| **[Autenticación M2M](m2m.md)** | Un sistema que llama a las APIs de EUDIStack sin persona presente. | Tu sistema pide un token al Verifier con su credencial de máquina y su clave privada. |
 
-Si tienes un IdP propio, elige el camino B. Tu IdP gobierna la sesión, los roles y la vinculación de cuentas en un solo punto.
+Si tienes un IdP propio, elige Tu IdP como broker. Tu IdP gobierna la sesión, los roles y la vinculación de cuentas en un solo punto.
 
 ---
 
-## El alta como cliente (caminos A y B)
+## El alta como cliente
 
-El alta no es autoservicio. La hace el equipo de EUDIStack para cada aplicación o IdP y cada entorno: primero en pruebas y, cuando termines, en producción. El camino C no necesita alta como cliente: ver [M2M](m2m.md).
+El login en tu aplicación y tu IdP como broker necesitan un alta como cliente. El alta no es autoservicio. La hace el equipo de EUDIStack para cada aplicación o IdP y cada entorno: primero en pruebas y, cuando termines, en producción. La autenticación M2M no necesita alta como cliente: ver [Autenticación M2M](m2m.md).
 
 **1. Envía los datos.** [Contacta con soporte](../../support.md) con esta información:
 
@@ -56,11 +87,17 @@ El alta no es autoservicio. La hace el equipo de EUDIStack para cada aplicación
 
 ## Qué credencial presenta el usuario
 
-Los ejemplos de esta sección usan la **LEARCredentialEmployee**: la credencial de empleado que una organización emite a su personal. Lleva los datos de la persona (`mandatee`), los de su organización (`mandator`) y sus poderes (`power`). El flujo es el mismo con cualquier otra credencial: cambian el scope y los atributos. Ver [los atributos del ID Token](login-app.md#paso-3-leer-los-atributos).
+Los ejemplos de esta sección usan la **LEARCredentialEmployee**: la credencial de empleado que una organización emite a su personal. Lleva los datos de la persona (`mandatee`), los de su organización (`mandator`) y sus poderes (`power`). El flujo es el mismo con cualquier otra credencial: cambian el scope y los atributos. Ver [los atributos del ID Token](login-app.md#paso-3-lee-los-atributos).
 
 ---
 
-## Más
+## Tu recorrido
 
-- [SSO entre aplicaciones del mismo tenant](../guides/sso-multi-app.md): el usuario presenta su credencial una vez y entra en las demás aplicaciones sin volver a hacerlo.
-- [Referencia de la API del Verifier](../api-reference/verifier.md): endpoints, tokens y errores.
+1. **[Elige tu camino](#elige-tu-camino)**: login en tu aplicación, tu IdP como broker o autenticación M2M.
+2. **[Pide el alta](#el-alta-como-cliente)** en el entorno de pruebas. Para M2M, [prepara el acceso](../issuer/access.md).
+3. **Integra** con la guía de tu camino: [Login en tu aplicación](login-app.md), [Tu IdP como broker](idp-broker.md) o [Autenticación M2M](m2m.md).
+4. **Añade el SSO** si tienes varias aplicaciones: [SSO entre aplicaciones](../guides/sso-multi-app.md).
+5. **Ve a producción** con la [referencia de la API](../api-reference/verifier.md) y [el alta de producción](login-app.md#del-entorno-de-pruebas-a-produccion).
+
+!!! info "Lo que describen estas páginas"
+    Estas páginas describen lo que funciona hoy en el entorno de pruebas (`stg`). Cuando algo está definido pero aún no desplegado, la guía lo dice de forma explícita.

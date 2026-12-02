@@ -13,9 +13,9 @@ Empieza por [Integrar con el Emisor](../issuer/index.md).
 
 ## Verificador
 
-- [A. Login en tu aplicación](../verifier/login-app.md)
-- [B. Tu IdP como broker y vinculación de cuentas](../verifier/idp-broker.md)
-- [C. M2M: tus sistemas ante el Verifier](../verifier/m2m.md)
+- [Login en tu aplicación](../verifier/login-app.md)
+- [Tu IdP como broker y vinculación de cuentas](../verifier/idp-broker.md)
+- [Autenticación M2M](../verifier/m2m.md)
 - [SSO entre aplicaciones](sso-multi-app.md)
 
 Empieza por [Integrar con el Verificador](../verifier/index.md).

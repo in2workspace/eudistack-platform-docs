@@ -1,4 +1,4 @@
-# Issuer API
+# Issuer API reference
 
 The EUDIStack issuer APIs for the systems that integrate with it: issue attestations, query what was issued, revoke it and check its status. This page publishes the contract of each API, the same for every customer. Step-by-step usage is in [Integrate with the Issuer](../issuer/index.en.md).
 
@@ -30,6 +30,7 @@ The contracts describe what is deployed in the `stg` environment.
 
 ## Issuance API
 
+[:material-book-open-variant: Guide: Issue and deliver](../guides/issuance-api.en.md){ .md-button }
 [:material-download: Download OpenAPI](openapi/issuer-issuance.yaml){ .md-button download="issuer-issuance.yaml" }
 
 <swagger-ui src="openapi/issuer-issuance.yaml"/>
@@ -38,7 +39,7 @@ The contracts describe what is deployed in the `stg` environment.
 
 ## Query API
 
-[:material-book-open-variant: Query API guide](../guides/query-api.en.md){ .md-button }
+[:material-book-open-variant: Guide: Query](../guides/query-api.en.md){ .md-button }
 [:material-download: Download OpenAPI](openapi/issuer-query.yaml){ .md-button download="issuer-query.yaml" }
 
 <swagger-ui src="openapi/issuer-query.yaml"/>
@@ -47,7 +48,7 @@ The contracts describe what is deployed in the `stg` environment.
 
 ## Revocation API
 
-[:material-book-open-variant: Revocation API guide](../guides/revocation-api.en.md){ .md-button }
+[:material-book-open-variant: Guide: Revoke](../guides/revocation-api.en.md){ .md-button }
 [:material-download: Download OpenAPI](openapi/issuer-revocation.yaml){ .md-button download="issuer-revocation.yaml" }
 
 <swagger-ui src="openapi/issuer-revocation.yaml"/>

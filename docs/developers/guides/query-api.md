@@ -1,9 +1,9 @@
-# API de consulta
+# Consultar
 
 Consulta desde tu backend lo que ha emitido tu organización, sin pasar por el Portal de Administración. La API tiene tres operaciones: el listado, la búsqueda por la persona y el detalle de una emisión.
 
 [:material-file-document: **Contrato OpenAPI de consulta**](../api-reference/issuer.md#api-de-consulta){ .md-button .md-button--primary }
-[:material-cog-transfer: API de emisión](issuance-api.md){ .md-button }
+[:material-cog-transfer: Emitir y entregar](issuance-api.md){ .md-button }
 
 ??? tip "¿Cuándo usar esta guía?"
     - Necesitas saber en qué estado está una atestación que emitiste, por ejemplo antes de revocarla.
@@ -13,6 +13,11 @@ Consulta desde tu backend lo que ha emitido tu organización, sin pasar por el P
 ??? info "Requisitos previos"
     - Un `access_token` del Verifier, obtenido con tu credencial de máquina. Ver [Autenticación M2M](../issuer/authentication.md).
     - El poder `Onboarding · Execute` de tu tenant. Con el poder de organización ves los procesos de tu organización; con el de tenant, los de todo el tenant. Ver [el poder de tu credencial](../issuer/access.md#el-poder-de-tu-credencial).
+
+!!! abstract "En resumen"
+    1. **[Lista lo emitido](#listar-lo-emitido)** por páginas, con filtros por estado y por tipo.
+    2. **[Busca por la persona](#buscar-por-la-persona)** con su nombre o con un identificador, en el cuerpo de la petición.
+    3. **[Pide el detalle](#detalle-de-una-emision)** solo cuando necesites los datos de la atestación.
 
 ---
 
@@ -175,6 +180,7 @@ Los errores se devuelven como `application/problem+json` (RFC 9457). Programa tu
 
 ---
 
-## Referencia completa
+## Siguientes pasos
 
-El contrato de la API de consulta, con sus campos, respuestas y códigos de error, está en la [referencia de la API del Issuer](../api-reference/issuer.md#api-de-consulta).
+- Revoca una atestación con el identificador del proceso: [Revocar](revocation-api.md).
+- Consulta todos los campos, respuestas y códigos de error en el [contrato de la API de consulta](../api-reference/issuer.md#api-de-consulta).

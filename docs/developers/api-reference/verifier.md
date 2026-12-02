@@ -1,13 +1,19 @@
-# Verifier API
+# Referencia de la API del Verificador
 
-El Verifier es un proveedor OpenID Connect. Su contrato es el de OpenID Connect y OAuth 2.0: no tiene una API propia para integradores. Todos sus endpoints salen del documento de discovery de tu tenant.
+El Verifier es un proveedor OpenID Connect. Su contrato es el de OpenID Connect y OAuth 2.0: no tiene una API propia para integradores. Esta página resume los endpoints, los grants y los tokens. Cómo usarlos paso a paso está en [Integrar con el Verificador](../verifier/index.md).
 
-```text
-https://<tenant>.stg.eudistack.net/verifier/.well-known/openid-configuration   (pruebas)
-https://<tenant>.eudistack.net/verifier/.well-known/openid-configuration       (producción)
-```
+[:material-book-open-variant: **Integrar con el Verificador**](../verifier/index.md){ .md-button .md-button--primary }
+[:material-key: Autenticación M2M](../verifier/m2m.md){ .md-button }
 
-[:material-book-open-variant: Integrar con el Verificador](../verifier/index.md){ .md-button }
+## Antes de empezar
+
+| | |
+|---|---|
+| Discovery | `https://<tenant>.eudistack.net/verifier/.well-known/openid-configuration` en producción y `https://<tenant>.stg.eudistack.net/verifier/.well-known/openid-configuration` en pruebas. Todos los endpoints y las claves salen de él. |
+| Autenticación del cliente | `private_key_jwt` (RFC 7523) para un cliente confidencial y ninguna para un cliente público. En M2M, `private_key_jwt` con la credencial de máquina. |
+| Tenant | Se deduce de la dirección. No envíes cabecera de tenant. |
+| Firma de los tokens | `ES256` (EC P-256), con las claves del `jwks_uri`. |
+| Errores | Los de OAuth 2.0 (RFC 6749 §5.2), en JSON. Ver [Errores](#errores). |
 
 ---
 
@@ -16,10 +22,10 @@ https://<tenant>.eudistack.net/verifier/.well-known/openid-configuration       (
 | Endpoint | Ruta | Para qué | Guía |
 |---|---|---|---|
 | Discovery | `/verifier/.well-known/openid-configuration` | Endpoints, claves y capacidades del Verifier. | Todas |
-| `authorization_endpoint` | `/verifier/oidc/authorize` | Inicia el login con credencial. | [A](../verifier/login-app.md), [B](../verifier/idp-broker.md) |
-| `token_endpoint` | `/verifier/oidc/token` | Canjea el código, renueva con el Refresh Token y emite tokens M2M. | [A](../verifier/login-app.md), [B](../verifier/idp-broker.md), [C](../verifier/m2m.md) |
-| `jwks_uri` | `/verifier/oidc/jwks` | Claves públicas para validar los tokens. EC P-256, `ES256`. | [A](../verifier/login-app.md) |
-| `end_session_endpoint` | `/verifier/oidc/logout` | Cierra la sesión (OpenID Connect RP-Initiated Logout). Exige `id_token_hint`. | [A](../verifier/login-app.md) |
+| `authorization_endpoint` | `/verifier/oidc/authorize` | Inicia el login con credencial. | [Login en tu aplicación](../verifier/login-app.md), [Tu IdP como broker](../verifier/idp-broker.md) |
+| `token_endpoint` | `/verifier/oidc/token` | Canjea el código, renueva con el Refresh Token y emite tokens M2M. | [Login en tu aplicación](../verifier/login-app.md), [Tu IdP como broker](../verifier/idp-broker.md), [Autenticación M2M](../verifier/m2m.md) |
+| `jwks_uri` | `/verifier/oidc/jwks` | Claves públicas para validar los tokens. EC P-256, `ES256`. | [Login en tu aplicación](../verifier/login-app.md) |
+| `end_session_endpoint` | `/verifier/oidc/logout` | Cierra la sesión (OpenID Connect RP-Initiated Logout). Exige `id_token_hint`. | [Login en tu aplicación](../verifier/login-app.md) |
 
 El discovery publica también `userinfo_endpoint`, `revocation_endpoint`, `introspection_endpoint` y `device_authorization_endpoint`. No están documentados para la integración: no dependas de ellos. Lee los atributos del ID Token.
 
@@ -45,7 +51,7 @@ El discovery publica también `userinfo_endpoint`, `revocation_endpoint`, `intro
 
 El discovery anuncia `RS256` en `id_token_signing_alg_values_supported`, pero el Verifier firma en `ES256`. Configura `ES256` en tu librería.
 
-Los atributos del ID Token con la LEARCredentialEmployee están en [Leer los atributos](../verifier/login-app.md#paso-3-leer-los-atributos).
+Los atributos del ID Token con la LEARCredentialEmployee están en [Lee los atributos](../verifier/login-app.md#paso-3-lee-los-atributos).
 
 ---
 
@@ -55,5 +61,5 @@ El `token_endpoint` responde con los errores de OAuth 2.0 (RFC 6749 §5.2) en JS
 
 Los casos frecuentes y qué hacer están en cada guía:
 
-- [Errores del login](../verifier/login-app.md#errores-frecuentes)
-- [Errores de M2M](../verifier/m2m.md#errores-frecuentes)
+- [Errores del login](../verifier/login-app.md#errores)
+- [Errores de M2M](../verifier/m2m.md#errores)

@@ -13,9 +13,9 @@ Start with [Integrate with the Issuer](../issuer/index.en.md).
 
 ## Verifier
 
-- [A. Login in your application](../verifier/login-app.en.md)
-- [B. Your IdP as a broker and account linking](../verifier/idp-broker.en.md)
-- [C. M2M: your systems and the Verifier](../verifier/m2m.en.md)
+- [Login in your application](../verifier/login-app.en.md)
+- [Your IdP as a broker and account linking](../verifier/idp-broker.en.md)
+- [M2M authentication](../verifier/m2m.en.md)
 - [SSO across applications](sso-multi-app.en.md)
 
 Start with [Integrate with the Verifier](../verifier/index.en.md).

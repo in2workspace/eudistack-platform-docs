@@ -1,9 +1,9 @@
-# API de revocación
+# Revocar
 
 Revoca desde tu backend una atestación que emitió tu organización, antes de que caduque: por una baja, un error en los datos o un compromiso de la información. Sin pasar por el Portal de Administración.
 
 [:material-file-document: **Contrato OpenAPI de revocación**](../api-reference/issuer.md#api-de-revocacion){ .md-button .md-button--primary }
-[:material-magnify: API de consulta](query-api.md){ .md-button }
+[:material-magnify: Consultar](query-api.md){ .md-button }
 
 ??? tip "¿Cuándo usar esta guía?"
     - Tu sistema sabe cuándo una atestación deja de ser válida: la baja de un empleado, la baja de un colegiado, una corrección de datos.
@@ -14,9 +14,14 @@ Revoca desde tu backend una atestación que emitió tu organización, antes de q
     - El poder `Onboarding · Execute` de tu tenant. Con el poder de organización revocas las atestaciones de tu organización; con el de tenant, las de todo el tenant. Ver [el poder de tu credencial](../issuer/access.md#el-poder-de-tu-credencial).
     - El identificador del proceso de emisión de la atestación: el que devolvió la emisión en `Location`, o el `id` que te da la [API de consulta](query-api.md).
 
+!!! abstract "En resumen"
+    1. **[Busca el identificador](#paso-1-busca-el-identificador)** del proceso de emisión, si no lo guardaste.
+    2. **[Revoca la atestación](#paso-2-revoca-la-atestacion)** con un motivo interno.
+    3. **[Reintenta sin miedo](#reintentos)**: una revocación repetida no tiene efecto.
+
 ---
 
-## Qué hace la revocación
+## Cómo funciona
 
 ```mermaid
 sequenceDiagram
@@ -42,7 +47,13 @@ Solo se revoca una atestación en estado `VALID`. Una `ISSUED`, con la vigencia 
 
 ---
 
-## Revoca una atestación
+## Paso 1: Busca el identificador
+
+Guarda el identificador que devuelve la emisión en `Location`: es la forma de revocar después. Si no lo tienes, búscalo con la [API de consulta](query-api.md): en el listado con el filtro `life_cycle_status=VALID`, o con la búsqueda por la persona. Revoca solo los procesos en estado `VALID`.
+
+---
+
+## Paso 2: Revoca la atestación
 
 `POST /issuer/api/v1/issuances/{id}/revocation`
 
@@ -62,8 +73,6 @@ HTTP/1.1 204 No Content
 ```
 
 La respuesta no lleva cuerpo. Si consultas el [detalle](query-api.md#detalle-de-una-emision), el proceso está en `REVOKED`.
-
-Guarda el identificador que devuelve la emisión en `Location`: es la forma de revocar después. Si no lo tienes, búscalo con la [API de consulta](query-api.md): en el listado con el filtro `life_cycle_status=VALID`, o con la búsqueda por la persona. Revoca solo los procesos en estado `VALID`.
 
 ---
 
@@ -100,6 +109,7 @@ Los errores se devuelven como `application/problem+json` (RFC 9457). Programa tu
 
 ---
 
-## Referencia completa
+## Siguientes pasos
 
-El contrato completo de la API de revocación está en la [referencia de la API del Issuer](../api-reference/issuer.md#api-de-revocacion).
+- Comprueba el estado del proceso después de revocar: [Consultar](query-api.md#detalle-de-una-emision).
+- Consulta todos los campos, respuestas y códigos de error en el [contrato de la API de revocación](../api-reference/issuer.md#api-de-revocacion).

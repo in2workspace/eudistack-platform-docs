@@ -1,15 +1,28 @@
 # Quickstart: your first issuance
 
-In a few minutes you issue an attestation in the sandbox, open it in the web wallet and query its status. You use `curl` and the script from [M2M authentication](authentication.en.md).
+In a few minutes you issue an attestation in the sandbox, open it in the web wallet and query its status. You use `curl` and the script from [M2M authentication](../verifier/m2m.en.md).
+
+[:material-file-document: **Issuer API reference**](../api-reference/issuer.en.md){ .md-button .md-button--primary }
+[:material-cog-transfer: Issue and deliver](../guides/issuance-api.en.md){ .md-button }
+
+??? tip "When to use this guide?"
+    - You want to see a full issuance before you code your integration.
+    - You already have your machine credential for the `sandbox` tenant.
 
 ??? info "Prerequisites"
     - Your machine credential for the `sandbox` tenant, your private key and your `client_id`. See [Prepare access](access.en.md).
     - The `get_token.py` script from [M2M authentication](../verifier/m2m.en.md#example-script-python), with Python 3 and `pip install cryptography requests`.
     - `curl` and `jq`.
 
+!!! abstract "In summary"
+    1. **[Request a token](#step-1-request-a-token)** with your machine credential.
+    2. **[Issue an attestation](#step-2-issue-an-attestation)** for an employee with `delivery: ui`.
+    3. **[Open it in the wallet](#step-3-open-it-in-the-wallet)** and **[query its status](#step-4-query-its-status)**.
+    4. **[Renew the offer](#step-5-renew-the-offer-if-it-expires)** or **[revoke the attestation](#step-6-revoke-the-attestation-optional)**, if you need to.
+
 ---
 
-## 1. Request a token
+## Step 1: Request a token
 
 ```bash
 export TENANT=https://sandbox.stg.eudistack.net
@@ -18,7 +31,9 @@ export TOKEN=$(python get_token.py $TENANT private-key.pem credential.jwt | jq -
 
 The token lasts 15 minutes. If a call responds 401, repeat this step.
 
-## 2. Issue an attestation
+---
+
+## Step 2: Issue an attestation
 
 Issue an employee attestation (`learcredential.employee.w3c.4`) for yourself. With `delivery: ui`, the API returns the offer to you instead of sending it by email.
 
@@ -76,7 +91,9 @@ export ID=$(grep -i '^location:' headers.txt | tr -d '\r' | awk -F/ '{print $NF}
 echo $ID
 ```
 
-## 3. Open it in the wallet
+---
+
+## Step 3: Open it in the wallet
 
 Convert the offer into a link to the sandbox web wallet and open it in the browser:
 
@@ -87,7 +104,9 @@ jq -r '.responses[0].body.credential_offer_uri' response.json \
 
 Log in to the wallet and accept the attestation. If the wallet asks you for a code, you receive it by email. The offer expires after 10 minutes: if it expires, go to step 5.
 
-## 4. Query its status
+---
+
+## Step 4: Query its status
 
 ```bash
 curl -s $TENANT/issuer/api/v1/issuances/$ID -H "Authorization: Bearer $TOKEN" | jq '{id, life_cycle_status}'
@@ -102,7 +121,9 @@ curl -s $TENANT/issuer/api/v1/issuances/$ID -H "Authorization: Bearer $TOKEN" | 
 
 While you do not collect it, the status is `DRAFT`. When you accept it in the wallet, it changes to `VALID`.
 
-## 5. If the offer expires, renew it
+---
+
+## Step 5: Renew the offer if it expires
 
 ```bash
 curl -s -X POST $TENANT/issuer/api/v1/issuances/$ID/credential-offer -H "Authorization: Bearer $TOKEN" | jq
@@ -110,7 +131,9 @@ curl -s -X POST $TENANT/issuer/api/v1/issuances/$ID/credential-offer -H "Authori
 
 The response has a new `credential_offer_uri`. Repeat step 3 with it.
 
-## 6. Revoke it (optional)
+---
+
+## Step 6: Revoke the attestation (optional)
 
 When the attestation is `VALID`, you can revoke it. This is irreversible:
 
@@ -121,6 +144,10 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST $TENANT/issuer/api/v1/issuances
 ```
 
 The response is `204`, with no body. The process changes to `REVOKED`.
+
+??? warning "Security considerations"
+    - The token gives access to the APIs of your tenant for 15 minutes. Do not paste it in tickets or chats.
+    - Use only test data in the sandbox.
 
 ---
 

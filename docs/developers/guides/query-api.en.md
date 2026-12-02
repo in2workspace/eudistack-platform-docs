@@ -1,11 +1,11 @@
-# Query API
+# Query
 
 Query from your backend what your organization has issued, without going through the Administration Portal. The API has three operations: the listing, the search by the person and the detail of an issuance.
 
 [:material-file-document: **Query OpenAPI contract**](../api-reference/issuer.en.md#query-api){ .md-button .md-button--primary }
-[:material-cog-transfer: Issuance API](issuance-api.en.md){ .md-button }
+[:material-cog-transfer: Issue and deliver](issuance-api.en.md){ .md-button }
 
-??? tip "When to use this guide"
+??? tip "When to use this guide?"
     - You need to know the status of an attestation you issued, for example before revoking it.
     - You need to find the attestations of a person.
     - You want to feed your own systems with what was issued.
@@ -13,6 +13,11 @@ Query from your backend what your organization has issued, without going through
 ??? info "Prerequisites"
     - An `access_token` from the Verifier, obtained with your machine credential. See [M2M authentication](../issuer/authentication.en.md).
     - The `Onboarding · Execute` power of your tenant. With the organization power you see the processes of your organization; with the tenant power, those of the whole tenant. See [the power of your credential](../issuer/access.en.md#the-power-of-your-credential).
+
+!!! abstract "In summary"
+    1. **[List what was issued](#list-what-was-issued)** by pages, with filters by status and by type.
+    2. **[Search by the person](#search-by-the-person)** with their name or an identifier, in the request body.
+    3. **[Request the detail](#issuance-detail)** only when you need the data of the attestation.
 
 ---
 
@@ -175,6 +180,7 @@ Errors are returned as `application/problem+json` (RFC 9457). Base your logic on
 
 ---
 
-## Full reference
+## Next steps
 
-The Query API contract, with its fields, responses and error codes, is in the [Issuer API reference](../api-reference/issuer.en.md#query-api).
+- Revoke an attestation with the process identifier: [Revoke](revocation-api.en.md).
+- See all the fields, responses and error codes in the [Query API contract](../api-reference/issuer.en.md#query-api).

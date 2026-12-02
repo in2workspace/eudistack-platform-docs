@@ -4,6 +4,27 @@ Tu sistema se identifica ante EUDIStack con una **credencial de máquina** (`LEA
 
 Este proceso es el mismo en el sandbox y en producción. Solo cambian el tenant y el entorno.
 
+[:material-key: **Autenticación M2M**](../verifier/m2m.md){ .md-button .md-button--primary }
+[:material-rocket-launch: Inicio rápido](quickstart.md){ .md-button }
+
+??? tip "¿Cuándo usar esta guía?"
+    - Vas a integrar un sistema con el Emisor o con otra API de EUDIStack.
+    - Necesitas una credencial de máquina nueva, o renovar la que tienes.
+
+??? info "Requisitos previos"
+    - `openssl`, y Python 3 con `pip install cryptography`.
+    - Un gestor de secretos o un almacén de claves (HSM o KMS) para la clave privada.
+
+!!! abstract "En resumen"
+    1. **[Genera tu par de claves](#paso-1-genera-tu-par-de-claves)** P-256.
+    2. **[Envíanos tus datos](#paso-2-envianos-tus-datos)** con tu clave pública.
+    3. **[Recibe tu credencial](#paso-3-recibe-tu-credencial)** de máquina y tu `client_id`.
+    4. **[Guarda la clave y la credencial](#paso-4-guarda-la-clave-y-la-credencial)** en tu gestor de secretos.
+
+---
+
+## Cómo funciona
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -107,8 +128,14 @@ Pide la segunda variante solo si tu sistema tiene que emitir en nombre de otras 
 - Anota la fecha de caducidad de la credencial y pide una nueva antes de que caduque. El proceso es el mismo; puedes reutilizar la clave o generar otra.
 - Si la clave privada se compromete, avísanos para revocar la credencial.
 
+??? warning "Consideraciones de seguridad"
+    - La clave privada es la identidad de tu sistema. No la envíes nunca, tampoco a EUDIStack.
+    - Un JWK con el campo `d` contiene la clave privada. Envía solo `kty`, `crv`, `x` e `y`.
+    - Si la clave privada se compromete, avísanos para revocar la credencial.
+
 ---
 
-## Siguiente paso
+## Siguientes pasos
 
-Con la clave y la credencial, tu sistema ya puede [pedir un token de acceso](authentication.md).
+- Pide un token de acceso con tu credencial: [Autenticación M2M](../verifier/m2m.md).
+- Haz tu primera emisión en el sandbox: [Inicio rápido](quickstart.md).

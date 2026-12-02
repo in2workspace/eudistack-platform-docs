@@ -10,7 +10,7 @@ The EUDIStack public APIs are organized by service. Each one is exposed through 
 
 -   :material-shield-check: [**Verifier API**](verifier.en.md)
 
-    Presentation requests (OID4VP), credential validation.
+    OpenID Connect provider: endpoints, grants, tokens and errors.
 
 </div>
 

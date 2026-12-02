@@ -1,35 +1,38 @@
-# SSO across applications in the same tenant
+# SSO across applications
 
 With SSO, the user presents their credential once. Then the other applications of the same tenant let them in without scanning the QR code again. It works for your own applications and for third-party ones. For example, your own management portal and a supplier's portal.
 
 The Verifier keeps a **tenant authentication session** and shares it with the applications the tenant has authorised. SSO does not change the OIDC contract you already integrated: the login is the same, and the Verifier decides whether the QR code is necessary.
 
-??? tip "When to use this guide"
+[:material-file-document: **Verifier API reference**](../api-reference/verifier.en.md){ .md-button .md-button--primary }
+[:material-login: Login in your application](../verifier/login-app.en.md){ .md-button }
+
+??? tip "When to use this guide?"
     Use this guide if:
 
     - Your application **already signs users in with the Verifier** as an OIDC IdP (credential login). If it does not yet, start with [Integrate with the Verifier](../verifier/index.en.md).
     - You want your users to **get in without the QR code** when they already signed in to another application of the same tenant.
     - You need to decide **who can use your application** based on the powers in their credential.
 
-    If your integration is a backend service with no user present, see [M2M](../verifier/m2m.en.md) instead.
+    If your integration is a backend service with no user present, see [M2M authentication](../verifier/m2m.en.md) instead.
 
 ??? info "Prerequisites"
     - Your application, registered as an **OIDC client** of the tenant and working with the credential login.
-    - **SSO enabled** for the tenant and your `client_id` in its **eligible applications catalog**. The EUDIStack team does this at your request: see [Before you start](#before-you-start-enabling-sso).
+    - **SSO enabled** for the tenant and your `client_id` in its **eligible applications catalog**. The EUDIStack team does this at your request: see [Before you start](#before-you-start-turn-on-sso).
     - An **OIDC library** that supports authorization code with PKCE and lets you add `prompt` and `max_age` to the request.
 
 !!! abstract "In short"
-    1. **[Request activation](#before-you-start-enabling-sso)** from the EUDIStack team with your application's details.
+    1. **[Request activation](#before-you-start-turn-on-sso)** from the EUDIStack team with your application's details.
     2. **[Start the standard OIDC login](#step-1-start-the-login)**, without `prompt`. If there is an SSO session, you receive the `code` without the QR code.
     3. **[Decide access with the powers in the token](#step-2-authorise-with-the-powers-in-the-token)**. The Verifier authenticates, but it does not decide who gets into your application.
-    4. **[Log out through the Verifier](#step-3-log-out)** and listen for logout notifications from the other applications.
+    4. **[Close the session through the Verifier](#step-3-close-the-session)** and listen for logout notifications from the other applications.
 
 !!! info "Since Verifier version 3.4.0"
     Up to version 3.3, the Verifier only reused the session when the request carried `prompt=none`. Thus every application had to ask for a silent login first. Since 3.4.0 the standard login is sufficient. If your application already makes the `prompt=none` attempt, it continues to work as before.
 
 ---
 
-## SSO at a glance
+## How it works
 
 The Verifier creates the SSO session on the first credential login, whichever application it happens in. It keeps the session in a cookie scoped to the tenant's root domain. The browser presents this cookie to the Verifier on every login, whichever application it comes from.
 
@@ -75,7 +78,7 @@ The user can present the credential from their phone. In that case, the Verifier
 
 ---
 
-## Before you start: enabling SSO
+## Before you start: turn on SSO
 
 SSO is not self-service. The EUDIStack team enables it for each tenant and each application.
 
@@ -87,7 +90,7 @@ SSO is not self-service. The EUDIStack team enables it for each tenant and each 
 | Root domain | `myorganisation.eudistack.net` | The session cookie's domain. The host of the tenant's Verifier must sit under it. If the tenant already has SSO, it is already configured. |
 | `client_id` of each application | `management-portal` | To add it to the eligible applications catalog. |
 | `redirect_uri` | `https://management.myorganisation.eudistack.net/callback` | Already registered for the credential login. Review it if it changed. |
-| `post_logout_redirect_uri` | `https://management.myorganisation.eudistack.net/` | Where the user returns after [logout](#step-3-log-out). |
+| `post_logout_redirect_uri` | `https://management.myorganisation.eudistack.net/` | Where the user returns after [logout](#step-3-close-the-session). |
 | `backchannel_logout_uri` (recommended) | `https://management.myorganisation.eudistack.net/backchannel-logout` | To receive logouts made in other applications. HTTPS required. |
 | Session duration (optional) | 4 h lifetime, 15 min idle | Only if the [defaults](#session-duration) do not suit you. |
 | Powers your application requires | `domain · MYORGANISATION · Support · Read` | We do not configure them. But they help to check that your users hold credentials with those powers. See [Step 2](#step-2-authorise-with-the-powers-in-the-token). |
@@ -101,7 +104,7 @@ SSO is not self-service. The EUDIStack team enables it for each tenant and each 
 
 ---
 
-## Step 1: start the login
+## Step 1: Start the login
 
 Send the standard authorization request (authorization code + PKCE), without `prompt`. The Verifier decides whether the QR code is necessary:
 
@@ -125,7 +128,7 @@ GET /verifier/oidc/authorize?
   code_challenge_method=S256
 ```
 
-Exchange the `code` at the token endpoint as in the credential login. You receive an `id_token` and an `access_token`. Keep the `sid` from the `id_token`: you will need it for [logout](#step-3-log-out).
+Exchange the `code` at the token endpoint as in the credential login. You receive an `id_token` and an `access_token`. Keep the `sid` from the `id_token`: you will need it for [logout](#step-3-close-the-session).
 
 !!! warning "Generate a new random `state` for every request"
     The Verifier identifies each login in progress by its `state`. A QR-code login can stay in progress for up to 10 minutes. If your application starts a QR-code login with a `state` that is still in progress, the Verifier rejects it. It responds with `invalid_request: state already in use` and shows its error page. In a tenant with SSO, the Verifier allows one exception: a retry from the same browser, with the same `client_id` and the same `redirect_uri`. Common OIDC libraries already generate a different `state` for each request. Do not use fixed or predictable values.
@@ -168,14 +171,14 @@ Add `prompt=none` to the request above and handle the response:
 |---|---|---|
 | `?code=...` | There is a valid SSO session and your application is in the catalog. | Exchange the `code` as in the normal flow. |
 | `?error=login_required` | There is no usable SSO session: it was never established, it expired or it belongs to another tenant. Also if it is older than the `max_age` you sent, or if the tenant has no SSO. | Treat the user as not authenticated. When they need to sign in, start the login without `prompt`. |
-| `?error=interaction_required` | There is a valid SSO session, but your `client_id` is not in the catalog. | Same as `login_required`, and review the [requirements](#before-you-start-enabling-sso). |
+| `?error=interaction_required` | There is a valid SSO session, but your `client_id` is not in the catalog. | Same as `login_required`, and review the [requirements](#before-you-start-turn-on-sso). |
 
 !!! warning "A single attempt, with a full-page redirect"
     Make the `prompt=none` attempt **only once** per application load. Store a flag, for example in `sessionStorage`. This prevents a redirect loop if the Verifier responds with an error. Make the attempt with a normal browser redirect. The Verifier does not allow its pages inside an iframe. If your OIDC library performs the silent login in a hidden iframe (*silent renew*), turn it off.
 
 ---
 
-## Step 2: authorise with the powers in the token
+## Step 2: Authorise with the powers in the token
 
 The Verifier **authenticates** the user. On the QR-code login it checks three things: that their credential is valid, that a trusted issuer issued it and that it is not revoked. It **does not decide** whether the user may use your application. Anyone with a valid credential of the tenant can complete the login. With SSO, they will also do so without the QR code. Each application decides who gets in and what they can do, based on the powers in the token.
 
@@ -266,7 +269,7 @@ function hasPower(powers: Power[], tenant: string, fn: string, action: string): 
 
 ---
 
-## Step 3: log out
+## Step 3: Close the session
 
 There are two sessions, each controlled by a different party:
 
@@ -352,16 +355,16 @@ The application that started the logout does not receive this notification.
 
 ---
 
-## Error handling
+## Errors
 
 Every response from the Verifier at your `redirect_uri`, success or error, keeps any query the registered `redirect_uri` already has. It also adds `state` (the one from your request) and `iss`. On error, it also adds `error` and `error_description`:
 
-| `error` | When it arrives | What your application does |
+| `error` | Cause | What to do |
 |---|---|---|
 | `login_required` | With `prompt=none`: there is no usable SSO session. | Treat the user as not authenticated. |
-| `interaction_required` | With `prompt=none`: there is a session, but your `client_id` is not in the catalog. | Same as `login_required`, and review the catalog registration. |
+| `interaction_required` | With `prompt=none`: there is a session, but your `client_id` is not in the catalog. | Do the same as for `login_required`. Review the catalog registration. |
 | `invalid_request` | `prompt` combines `none` with another value, or `max_age` is malformed. | Fix the request. |
-| `access_denied` | On the QR-code login: the user did not present the credential in time (120 seconds by default). Or, in a tenant with SSO, the login was not completed in the browser that started it. The causes are blocked cookies or a login completed from another browser. The Verifier gives neither the `code` nor the SSO session. | Treat it as a failed login and allow a retry. |
+| `access_denied` | On the QR-code login: the user did not present the credential in time (120 seconds by default). Or, in a tenant with SSO, the login was not completed in the browser that started it. The causes are blocked cookies or a login completed from another browser. The Verifier gives neither the `code` nor the SSO session. | Treat it as a failed login and offer a retry. |
 
 `error_description` is a fixed English text (e.g. `max_age must be a non-negative integer`). It is for information only: do not show it to the user as is.
 
@@ -452,3 +455,10 @@ The SSO session expires as soon as it reaches **either** of these two limits. Th
 | Inactivity | 30 minutes without use | 5 min – 60 min |
 
 After expiry, the login shows the QR code again (and `prompt=none` receives `login_required`). Your application must be ready for this at any time, not only on the first access of the day.
+
+---
+
+## Next steps
+
+- Review the credential login of your application: [Login in your application](../verifier/login-app.en.md).
+- See the endpoints and the tokens in the [Verifier API reference](../api-reference/verifier.en.md).
