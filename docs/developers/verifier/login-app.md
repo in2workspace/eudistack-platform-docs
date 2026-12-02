@@ -247,6 +247,8 @@ client_assertion=eyJhbGciOiJFUzI1NiIs…
 
 Un cliente público omite `client_assertion_type` y `client_assertion`. Cada canje devuelve un Refresh Token nuevo: guarda siempre el último.
 
+El ID Token de una renovación no lleva `given_name`, `family_name` ni `name`. Lee esos atributos del ID Token del login y guárdalos en tu sesión.
+
 !!! warning "La duración máxima de la sesión la pones tú"
     - Cada Refresh Token nuevo dura 12 horas más. Fija en tu aplicación una duración máxima y pide después un login nuevo.
     - La renovación no vuelve a comprobar la credencial. Antes de una operación sensible, pide un login nuevo si el último es antiguo.
@@ -274,6 +276,7 @@ El Verifier vuelve a tu `post_logout_redirect_uri` con el `state`. Borra la sesi
 | `redirect_uri` que no está en tu alta | El Verifier muestra su página de error y no vuelve a tu aplicación. | Usa la dirección exacta del alta. |
 | `client_id` que no existe en el tenant | `403` sin redirigir. | Revisa el `client_id` y que el discovery sea el del entorno de tu alta. |
 | `state` repetido | Página de error del Verifier con `state already in use`. | Genera un `state` nuevo en cada login. |
+| `scope` sin `learcredential` | Tu `redirect_uri` recibe `error=invalid_scope` con tu `state`. | Pide `openid learcredential`. |
 | Sin PKCE, o con `plain` | El canje responde `400 {"error":"invalid_grant"}`. | Envía `code_challenge` con `S256` y su `code_verifier`. |
 | Código ya canjeado, o `code_verifier` que no corresponde | `400 {"error":"invalid_grant"}` | Inicia un login nuevo. |
 | `client_assertion` mal firmado, caducado o con otro `aud` | `401 {"error":"invalid_client"}` | Firma en `ES256` con la clave de tu JWKS, con `aud` igual al `issuer`. |

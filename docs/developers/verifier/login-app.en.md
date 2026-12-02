@@ -247,6 +247,8 @@ client_assertion=eyJhbGciOiJFUzI1NiIs…
 
 A public client omits `client_assertion_type` and `client_assertion`. Each redemption returns a new Refresh Token: always keep the latest one.
 
+The ID Token of a renewal does not contain `given_name`, `family_name` or `name`. Read these attributes from the ID Token of the login and keep them in your session.
+
 !!! warning "You set the maximum session duration"
     - Each new Refresh Token lasts 12 more hours. Set a maximum duration in your application, and then request a new login.
     - The renewal does not check the credential again. Before a sensitive operation, request a new login if the last one is old.
@@ -274,6 +276,7 @@ The Verifier returns to your `post_logout_redirect_uri` with the `state`. Delete
 | `redirect_uri` that is not in your registration | The Verifier shows its error page and does not return to your application. | Use the exact address from the registration. |
 | `client_id` that does not exist in the tenant | `403` with no redirect. | Check the `client_id`, and check that the discovery is the one for the environment of your registration. |
 | Repeated `state` | Verifier error page with `state already in use`. | Generate a new `state` on each login. |
+| `scope` without `learcredential` | Your `redirect_uri` receives `error=invalid_scope` with your `state`. | Request `openid learcredential`. |
 | No PKCE, or with `plain` | The redemption responds `400 {"error":"invalid_grant"}`. | Send `code_challenge` with `S256` and its `code_verifier`. |
 | Code already redeemed, or `code_verifier` that does not match | `400 {"error":"invalid_grant"}` | Start a new login. |
 | `client_assertion` with a bad signature, expired or with another `aud` | `401 {"error":"invalid_client"}` | Sign in `ES256` with the key from your JWKS, with `aud` equal to the `issuer`. |
