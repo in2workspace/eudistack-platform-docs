@@ -110,7 +110,11 @@ El Verifier no reparte secretos de cliente hoy. Por eso Authentik y Entra ID no 
 ## Keycloak
 
 !!! note "Qué está probado"
-    Hemos probado el proveedor y el login (pasos 1, 2, 3, 5, 7 y 8) con Keycloak 26.4.0. La vinculación por email (pasos 4 y 6) sigue la documentación de Keycloak y aún no la hemos probado contra el Verifier. Con otra versión, los nombres de las opciones pueden cambiar. Compruébalo todo en el entorno de pruebas.
+    - **Probado con Keycloak 26.4.0:** el proveedor y el login (pasos 1, 2, 3, 5, 7 y 8).
+    - **Probado con Keycloak 26.x en una integración real del entorno de pruebas:** `private_key_jwt` en `ES256`, PKCE `S256`, la validación de la firma y el flujo del paso 4. Ese flujo vincula solo con cuentas que ya existen y no crea ninguna. En esa integración, la vinculación usa un identificador de la cuenta que no es el email, con *Trust Email* desactivado.
+    - **Sin probar:** la vinculación por email, *Trust Email* activado y el paso 6. Siguen la documentación de Keycloak.
+
+    Con otra versión, los nombres de las opciones pueden cambiar. Compruébalo todo en el entorno de pruebas.
 
 1. **Clave del realm.** En *Realm settings › Keys*, añade un proveedor `ecdsa-generated` con la curva P-256 (`ES256`). Con ella Keycloak se autentica ante el Verifier.
 2. **Alta.** Envía estos datos, donde `<alias>` es el nombre que darás al proveedor:
