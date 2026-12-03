@@ -22,6 +22,7 @@ The EUDIStack issuer APIs for the systems that integrate with it: issue attestat
 | [Issuance](#issuance-api) | Issue an attestation and renew its offer while it is a draft. | Available. `direct` with types bound to the holder's wallet: coming soon. |
 | [Query](#query-api) | List what was issued, search by the person and get the detail of an issuance. | Available. |
 | [Revocation](#revocation-api) | Revoke a valid attestation. | Available. |
+| [Catalog](#catalog-api) | Read the types your tenant issues, their configuration and their search identifiers. | Available, read only. |
 | [Status lists](#status-lists) | Publish the revocation status for verifiers. | Available. |
 
 The contracts describe what is deployed in the `stg` environment.
@@ -52,6 +53,15 @@ The contracts describe what is deployed in the `stg` environment.
 [:material-download: Download OpenAPI](openapi/issuer-revocation.yaml){ .md-button download="issuer-revocation.yaml" }
 
 <swagger-ui src="openapi/issuer-revocation.yaml"/>
+
+---
+
+## Catalog API
+
+[:material-book-open-variant: Guide: Which identifiers your tenant has](../guides/query-api.en.md#which-identifiers-your-tenant-has){ .md-button }
+[:material-download: Download OpenAPI](openapi/issuer-catalog.yaml){ .md-button download="issuer-catalog.yaml" }
+
+<swagger-ui src="openapi/issuer-catalog.yaml"/>
 
 ---
 
