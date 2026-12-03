@@ -50,7 +50,7 @@ How to install the wallet on your device as an application, set up your access w
         ![Wallet app opened as a standalone application](../../assets/img/users/wallet-eudiw/desktop-open-app.png){ width="400" }
 
     ??? info "Install from Settings"
-        It is also possible to install the application from **Settings** at any time.
+        It is also possible to install the application at any time with **Install App**, in **⋮ menu → Settings**.
         
         ![App installation option in Settings](../../assets/img/users/wallet-eudiw/install-app.png){ width="160" }
 

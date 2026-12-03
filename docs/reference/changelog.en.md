@@ -28,6 +28,38 @@ Here you will find a summary of the most relevant new features and improvements 
 
         - **Integrated observability:** Distributed tracing (OpenTelemetry) has been added to make diagnostics and monitoring in production easier.
 
+        **New since May 2026 (3.6.9 – 3.16.3):**
+
+        - **Direct credential delivery:** Besides the offer by email (`email`) or on screen (`ui`), the signed credential can be returned directly in the API response (`direct`). Each issuance uses a single delivery mode, and each organization chooses which modes it allows per credential type.
+
+        - **Issuance API changes that require integrations to be adapted:** `POST /api/v1/issuances` accepts a single value in `delivery` and answers `200` with `Location` and one entry in `responses`. `holder_key` is the public JWK itself, with no `jwk` wrapper.
+
+        - **Renew the credential offer:** `POST /api/v1/issuances/{id}/credential-offer` creates a new offer for a pending issuance and voids the previous one.
+
+        - **Issuance queries:** The `GET /api/v1/issuances` listing is now paginated (its response changes), and `POST /api/v1/issuances/search` searches with filters.
+
+        - **Revocation with a reason:** `POST /api/v1/issuances/{id}/revocation` revokes an issuance and records who revoked it and why. Revocation can also be triggered from a message queue. `POST /w3c/v1/credentials/status/revoke` is deprecated.
+
+        - **Power-based authorization:** Issuing, querying and revoking are authorized from the powers in the caller's credential and the organization of each issuance.
+
+        - **Attestation catalog per organization:** New `/api/v1/attestation-catalog` API to enable and configure the types of each organization, including the validity of the credentials. An organization with no catalog configured has no type enabled. `/api/v1/backoffice/credential-catalog` is deprecated.
+
+        - **Signing with your own key:** Besides a qualified signing provider, an organization can sign its credentials with its own key in AWS KMS.
+
+        - **Unattended system-to-system issuance:** API clients authenticated as machines can request issuances without user interaction.
+
+        - **Shared limits and idempotency:** The volume limits per person and per organization and the idempotency of issuances (24 hours) apply the same way on every instance.
+
+        - **Auditing:** Issuances, revocations, queries and signatures produce audit events.
+
+        - **OID4VCI 1.0 Final conformance:** Mandatory PAR, errors in the standard OAuth and OID4VCI format, metadata published as the specification requires and status lists (Token Status List) readable by any conformant reader.
+
+        - **Stronger security:** The signature returned by the qualified signing provider is cryptographically verified, and repeated requests can no longer be replayed across organizations.
+
+        - **Renewed emails:** New design with each organization's branding, sent in the language configured for it.
+
+        - **Supply chain:** Software inventory (CycloneDX SBOM) and license control on every release; dependencies with licenses that are not allowed have been replaced.
+
 ---
 
 ??? "Verifier"
@@ -53,6 +85,34 @@ Here you will find a summary of the most relevant new features and improvements 
         - **Multi-organization cloud deployment:** Compatibility with AWS CloudFront and ALB, including correct routing for deployments with multiple organizations.
 
         - **API documentation available:** The REST API is now documented with OpenAPI/Swagger.
+
+        **New since May 2026 (3.1.6 – 3.5.2):**
+
+        - **Sign-in with a qualified certificate:** Besides the wallet, an application can offer login with the user's qualified certificate, if its organization enables it.
+
+        - **eIDAS assurance level:** The application can request a level with `acr_values`, and the tokens state the level and the authentication method (`acr`, `amr`). An SSO session is reused only if its method and level are valid for the new login.
+
+        - **SD-JWT presentations require a KB-JWT:** The Verifier rejects an SD-JWT presentation without the holder's proof of possession.
+
+        - **Auditing:** Logins, including machine and certificate logins, produce audit events.
+
+        - **SSO across applications of the same organization:** After presenting the credential once, the other applications reuse the session without asking for it again, even with the wallet on another device. Since 3.4.0 the standard OIDC login is enough, without `prompt=none`. Includes single logout (Single Logout and Back-Channel Logout), fresh authentication with `max_age` and an emergency cut of all the sessions of an organization. See the [SSO across applications](../developers/guides/sso-multi-app.en.md) guide.
+
+        - **Custom domain per organization:** Each organization can use the Verifier from its own domain.
+
+        - **Simpler, safer machine-to-machine clients:** Clients that authenticate with their credential no longer need prior registration, isolation between organizations is enforced in both directions and every attempt, accepted or rejected, is audited.
+
+        - **SD-JWT VC validated against its schema:** The credential is identified by its `vct`, and only the mandatory attributes requested by the DCQL query are required.
+
+        - **More complete OIDC responses:** Every redirect carries `iss` (RFC 9207) and, on errors, `error_description`. The ID Token `auth_time` is the time of the original login.
+
+        - **More reliable QR login:** Shorter QR codes that are easier to scan, a countdown that no longer freezes in the cloud and a return to the calling application when the login times out.
+
+        - **DOME credential compatibility:** DOME credentials in both the previous and the updated format are read at the same time, each one enabled separately.
+
+        - **Privacy in logs:** Personal data and secrets are masked in logs and traces.
+
+        - **Supply chain:** Software inventory (CycloneDX SBOM) and license control on every release; the only GPL-licensed dependency has been removed.
 
     === "v.2"
 
@@ -110,6 +170,34 @@ Here you will find a summary of the most relevant new features and improvements 
 
         - **Automatic updates:** The Service Worker updates automatically to ensure users always have the latest version.
 
+        **New since May 2026 (3.8 – 3.22):**
+
+        - **Onboarding by invitation:** A system authorized by the organization can give the user a personal onboarding address, usually as a QR code. If the user did not expect it, they can report that it was not them.
+
+        - **Restricted onboarding:** An organization can close open onboarding in the wallet and send users to its own registration page.
+
+        - **Passkey access verified by the service:** In organizations with a server wallet, every passkey registration and sign-in is checked by the service, and the session is bound to that passkey.
+
+        - **The holder key never leaves the device:** With passkey custody, the key is derived on the device every time something is signed, and before presenting it is checked against the credential's key.
+
+        - **Activity history:** Issuances, presentations and deletions with filters and the detail of each event, CSV export and, with a server wallet, sync across devices.
+
+        - **Connected devices:** Editable device name at registration, device revocation and closing their sessions.
+
+        - **An always up-to-date credential list:** On-demand sync, time of the last update, filters by type, issuer and status, and a notice when the status of a credential cannot be checked.
+
+        - **New interface:** Redesigned credentials, sign-in and menu; the scanner moves to its own tab and settings are grouped in a single screen.
+
+        - **More languages:** Automatic translation of the interface into languages not included out of the box, and the powers of each credential are shown in the wallet's language.
+
+        - **"About" section:** Version, support channels, legal documents and open-source licenses.
+
+        - **Better scanning and installation:** The scanner reads QR codes from further away, there is an install guide for Safari on macOS and an "Install" option in Settings.
+
+        - **Display data from the issuer:** Each credential's appearance comes from the issuer metadata, with no catalog bundled in the wallet, and the European PID is recognized.
+
+        - **Safer presentations:** If the revocation status cannot be checked, the credential is no longer treated as valid, and credentials without the power the verifier requires are not offered.
+
     === "v.2"
 
         **Consolidation of cryptographic capabilities and customization**
@@ -137,6 +225,28 @@ Here you will find a summary of the most relevant new features and improvements 
 ---
 
 ??? "Business Wallet"
+    === "v.2"
+
+        **Passkey access and keys under the holder's control**
+
+        Version 2 renews registration and access to the server wallet with passkeys verified by the service, and leaves the holder key under the holder's control.
+
+        **Main highlights for integrators:**
+
+        - **Registration and access with a verified passkey:** The service acts as a WebAuthn relying party: the user confirms their email with a code and registers a passkey, which the service verifies on every access. The session is bound to that passkey, and the user is emailed when a new one is added. Every user must register again when upgrading to this version.
+
+        - **Passkey key custody:** The holder key is derived on the holder's device; the service only stores the public data it needs and checks that the key matches when each credential is stored.
+
+        - **Simpler lifecycle:** Credentials go from valid to revoked or expired, both final states; the suspended state is removed, and expired orphan credentials are deleted every day.
+
+        - **Activity history on the server:** The history is stored and synced across the user's devices.
+
+        - **Stronger security:** Errors in the standard format (RFC 9457), allowed origins per organization and per-IP rate limits that are applied correctly behind the proxy and shared across instances.
+
+        - **Access and key auditing:** Every step of registration, access and key management is recorded, never including cryptographic material.
+
+        - **Onboarding by invitation and restricted onboarding (2.3.0):** The service supports onboarding with a personal invitation and lets each organization close open onboarding.
+
     === "v.1"
 
         **Multi-organization enterprise backend**

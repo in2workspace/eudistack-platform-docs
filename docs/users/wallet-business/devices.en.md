@@ -6,65 +6,60 @@ The wallet lets you access your credentials from several devices. Each device is
 
 ## Devices section
 
-Available in **[Settings → My Devices](../wallet-eudiw/settings.md#myDevices)**. 
+Available in **[⋮ menu → Connected Devices](../wallet-eudiw/settings.md#myDevices)**.
 
-Lists all the passkeys linked to the account with the following information:
+Shows the **Current device**, with the *This device* label, and the **Other connected devices**. Each card shows:
 
 - Device name.
-- Active sessions.
-- Registration date.
+- Last active.
+- Date it was added.
 
 ??? "view images"
-    ![My Devices field in Settings](../../assets/img/users/wallet-buisiness/my-divices.png){ width="320" }
+    ![Connected Devices option in the menu](../../assets/img/users/wallet-buisiness/my-divices.png){ width="320" }
 
-    ![My Devices screen — details of a registered device](../../assets/img/users/wallet-buisiness/detail-device.png){ width="320" }
+    ![Current device card with the This device label](../../assets/img/users/wallet-buisiness/detail-device.png){ width="320" }
 
 ---
 
 ## Available actions
 
-From each device's details you can:
+From each device's card you can:
 
 ??? "Rename"
-    Update the device name to make it easier to identify. 
+    Update the device name to make it easier to identify.
 
-    Tap the device's edit icon to access the *Rename* option.
+    Tap **Rename** on the device card.
 
-    ![Device edit icon with the Rename option](../../assets/img/users/wallet-buisiness/rename-click.png){ width="320" }
+    ![Device card with the Rename option](../../assets/img/users/wallet-buisiness/rename-click.png){ width="320" }
 
-    Enter the new name in the dialog. The name is updated immediately.
+    Enter the new name in the *Rename Passkey* dialog. The name is updated immediately.
 
-    ![Dialog for entering the device's new name](../../assets/img/users/wallet-buisiness/rename-device.png){ width="240" }
+    ![Rename Passkey dialog with the device's new name](../../assets/img/users/wallet-buisiness/rename-device.png){ width="240" }
 
-??? "Sign out"
-    Ends the active session on that device without removing the passkey. The device stays registered and can be used to authenticate again.
-
-    Tap *Sign out* to end all active sessions on the device.
-
-    ![Device session sign-out screen](../../assets/img/users/wallet-buisiness/close-session.png){ width="240" }
-
-    To access again, authenticate with the device's passkey.
-
-    ![Sign-in screen after signing out](../../assets/img/users/wallet-buisiness/start-session.png){ width="240" }
-
-    Access is confirmed and you can continue using the wallet from the same device.
-
-    ![Access confirmation screen after re-authenticating](../../assets/img/users/wallet-buisiness/access-confirmation.png){ width="240" }
-
-??? "Delete"
+??? "Remove"
     Removes the passkey and the device's link. It will not be possible to authenticate from that device until it is registered again.
 
-    Tap the device's delete icon. Upon confirmation, the passkey and the device's link are removed. 
+    Tap **Remove device** on the device card and confirm. It only appears on the other devices: the current device cannot remove itself.
 
-    ![Device delete icon](../../assets/img/users/wallet-buisiness/delete-click.png){ width="320" }
+    ![Card of another device with the Rename and Remove device options](../../assets/img/users/wallet-buisiness/delete-click.png){ width="320" }
 
     To register the device again, follow the steps in [Getting started](getting-started.md).
 
+---
 
-    ??? warning "Last device protection"
-        The last registered passkey cannot be removed. To deregister the device in use, first register a new device from **[Settings → My Devices](../wallet-eudiw/settings.md#myDevices)**.
+## Log out
 
-        ![Error when trying to remove the last registered passkey](../../assets/img/users/wallet-buisiness/not-delete.png){ width="400" }
+**⋮ menu → Logout** ends the session on this device without removing the passkey. The device stays registered and can be used to authenticate again.
+
+![Wallet menu with the Logout option](../../assets/img/users/wallet-buisiness/close-session.png){ width="240" }
+
+To access again, authenticate with the device's passkey.
+
+![Sign-in screen after logging out](../../assets/img/users/wallet-buisiness/start-session.png){ width="240" }
+
+The wallet shows the credentials again.
+
+![Credentials list after re-authenticating](../../assets/img/users/wallet-buisiness/access-confirmation.png){ width="240" }
 
 ---
 

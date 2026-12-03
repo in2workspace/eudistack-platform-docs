@@ -28,6 +28,38 @@ Aquí encontrarás un resumen de las novedades y mejoras más relevantes de la p
 
         - **Observabilidad integrada:** Se ha incorporado trazabilidad distribuida (OpenTelemetry) para facilitar el diagnóstico y monitorización en producción.
 
+        **Novedades desde mayo de 2026 (3.6.9 – 3.16.3):**
+
+        - **Entrega directa de credenciales:** Además de la oferta por correo (`email`) o en pantalla (`ui`), la credencial firmada puede devolverse directamente en la respuesta de la API (`direct`). Cada emisión usa un solo modo de entrega, y cada organización elige qué modos admite por tipo de credencial.
+
+        - **Cambios en la API de emisión que obligan a adaptar las integraciones:** `POST /api/v1/issuances` acepta un único valor en `delivery` y responde `200` con `Location` y una entrada en `responses`. `holder_key` es la clave pública JWK directamente, sin envoltorio `jwk`.
+
+        - **Renovar la oferta de credencial:** `POST /api/v1/issuances/{id}/credential-offer` genera una oferta nueva para una emisión pendiente y anula la anterior.
+
+        - **Consulta de emisiones:** El listado `GET /api/v1/issuances` es ahora paginado (cambia su respuesta), y `POST /api/v1/issuances/search` permite buscar con filtros.
+
+        - **Revocación con motivo:** `POST /api/v1/issuances/{id}/revocation` revoca una emisión y registra quién y por qué. La revocación puede lanzarse también desde una cola de mensajes. `POST /w3c/v1/credentials/status/revoke` queda obsoleto.
+
+        - **Autorización por poderes:** Emitir, consultar y revocar se autoriza según los poderes de la credencial de quien llama y la organización de cada emisión.
+
+        - **Catálogo de atestaciones por organización:** Nueva API `/api/v1/attestation-catalog` para habilitar y configurar los tipos de cada organización, incluida la validez de las credenciales. Una organización sin catálogo configurado no tiene ningún tipo habilitado. `/api/v1/backoffice/credential-catalog` queda obsoleto.
+
+        - **Firma con clave propia:** Además de un proveedor de firma cualificada, una organización puede firmar sus credenciales con su propia clave en AWS KMS.
+
+        - **Emisión desatendida entre sistemas:** Los clientes de API autenticados como máquina pueden solicitar emisiones sin intervención de un usuario.
+
+        - **Límites e idempotencia compartidos:** Los límites de volumen por persona y por organización y la idempotencia de las emisiones (24 horas) se aplican igual en todas las instancias.
+
+        - **Auditoría:** Emisiones, revocaciones, consultas y firmas dejan eventos de auditoría.
+
+        - **Conformidad con OID4VCI 1.0 Final:** PAR obligatorio, errores con el formato estándar de OAuth y OID4VCI, metadatos publicados según la especificación y listas de estado (Token Status List) legibles por cualquier lector conforme.
+
+        - **Seguridad reforzada:** Se verifica criptográficamente la firma que devuelve el proveedor de firma cualificada, y las peticiones repetidas ya no pueden reutilizarse entre organizaciones.
+
+        - **Correos renovados:** Nuevo diseño con la marca de cada organización, enviados en el idioma configurado para ella.
+
+        - **Cadena de suministro:** Inventario de software (SBOM CycloneDX) y control de licencias en cada versión; se han sustituido las dependencias con licencias no admitidas.
+
 ---
 
 ??? "Verifier"
@@ -53,6 +85,34 @@ Aquí encontrarás un resumen de las novedades y mejoras más relevantes de la p
         - **Despliegue multi-organización en la nube:** Compatibilidad con AWS CloudFront y ALB, incluyendo el enrutamiento correcto para despliegues con múltiples organizaciones.
 
         - **Documentación de API disponible:** La API REST está ahora documentada con OpenAPI/Swagger.
+
+        **Novedades desde mayo de 2026 (3.1.6 – 3.5.2):**
+
+        - **Inicio de sesión con certificado cualificado:** Además del wallet, una aplicación puede ofrecer el login con un certificado cualificado del usuario, si su organización lo habilita.
+
+        - **Nivel de garantía eIDAS:** La aplicación puede pedir un nivel con `acr_values`, y los tokens indican el nivel y el método de autenticación (`acr`, `amr`). Una sesión SSO solo se reutiliza si su método y su nivel valen para el nuevo login.
+
+        - **Presentaciones SD-JWT con KB-JWT obligatorio:** El Verifier rechaza una presentación SD-JWT sin la prueba de posesión del titular.
+
+        - **Auditoría:** Los inicios de sesión, también los de máquina y con certificado, dejan eventos de auditoría.
+
+        - **SSO entre aplicaciones de una misma organización:** Tras presentar la credencial una vez, el resto de aplicaciones reutilizan la sesión sin volver a pedirla, incluso con el wallet en otro dispositivo. Desde la 3.4.0 basta con el login OIDC estándar, sin `prompt=none`. Incluye cierre de sesión único (Single Logout y Back-Channel Logout), autenticación fresca con `max_age` y corte de emergencia de todas las sesiones de una organización. Consulta la guía de [SSO entre aplicaciones](../developers/guides/sso-multi-app.md).
+
+        - **Dominio propio por organización:** Cada organización puede usar el Verifier desde su propio dominio.
+
+        - **Clientes máquina a máquina más sencillos y seguros:** Los clientes que se autentican con su credencial ya no necesitan registro previo, el aislamiento entre organizaciones se aplica en ambos sentidos y cada intento, aceptado o rechazado, queda auditado.
+
+        - **Validación de SD-JWT VC contra su esquema:** La credencial se identifica por su `vct` y solo se exigen los atributos obligatorios que la consulta DCQL ha pedido.
+
+        - **Respuestas OIDC más completas:** Todas las redirecciones llevan `iss` (RFC 9207) y, en los errores, `error_description`. El `auth_time` del ID Token es el del login original.
+
+        - **Login con QR más fiable:** Códigos QR más cortos y fáciles de escanear, cuenta atrás que no se congela en la nube y vuelta a la aplicación de origen si el login caduca.
+
+        - **Compatibilidad con credenciales DOME:** Lectura simultánea de credenciales DOME en formato anterior y actualizado, cada una activable por separado.
+
+        - **Privacidad en los registros:** Se enmascaran los datos personales y secretos en logs y trazas.
+
+        - **Cadena de suministro:** Inventario de software (SBOM CycloneDX) y control de licencias en cada versión; se ha eliminado la única dependencia con licencia GPL.
 
     === "v.2"
 
@@ -111,6 +171,34 @@ Aquí encontrarás un resumen de las novedades y mejoras más relevantes de la p
 
         - **Actualizaciones automáticas:** El Service Worker se actualiza automáticamente para garantizar que los usuarios siempre dispongan de la versión más reciente.
 
+        **Novedades desde mayo de 2026 (3.8 – 3.22):**
+
+        - **Alta con invitación:** Un sistema autorizado por la organización puede entregar al usuario una dirección de alta personal, normalmente como código QR. Si el usuario no la esperaba, puede indicar que no ha sido él.
+
+        - **Alta restringida:** Una organización puede cerrar el alta libre en el wallet y remitir a los usuarios a su propia página de registro.
+
+        - **Acceso con passkey verificada por el servicio:** En las organizaciones con wallet en servidor, cada registro y cada inicio de sesión con passkey los comprueba el servicio, y la sesión queda ligada a esa passkey.
+
+        - **La clave del titular no sale del dispositivo:** Con la custodia mediante passkey, la clave se deriva en el dispositivo cada vez que se firma, y antes de presentar se comprueba que coincide con la de la credencial.
+
+        - **Historial de actividad:** Consulta de emisiones, presentaciones y borrados con filtros y detalle de cada evento, exportación a CSV y, con el wallet en servidor, sincronización entre dispositivos.
+
+        - **Dispositivos conectados:** Nombre editable al registrar el dispositivo, revocación de dispositivos y cierre de sus sesiones.
+
+        - **Lista de credenciales siempre al día:** Sincronización bajo demanda, hora de la última actualización, filtros por tipo, emisor y estado, y aviso cuando no se puede comprobar el estado de una credencial.
+
+        - **Nueva interfaz:** Rediseño de las credenciales, el acceso y el menú; el escáner pasa a su propia pestaña y los ajustes se agrupan en una sola pantalla.
+
+        - **Más idiomas:** Traducción automática de la interfaz a idiomas no incluidos de serie, y los poderes de cada credencial se muestran en el idioma del wallet.
+
+        - **Sección "Acerca de":** Versión, canales de soporte, documentos legales y licencias de código abierto.
+
+        - **Mejor escaneo e instalación:** El escáner lee los QR a más distancia, hay guía de instalación para Safari en macOS y una opción "Instalar" en Ajustes.
+
+        - **Datos de visualización desde el emisor:** La apariencia de cada credencial se toma de los metadatos del emisor, sin catálogo incorporado en el wallet, y se reconoce el PID europeo.
+
+        - **Más seguridad al presentar:** Si no se puede consultar el estado de revocación, la credencial ya no se da por válida, y no se ofrecen credenciales sin el poder que exige el verificador.
+
     === "v.2"
 
         **Consolidación de capacidades criptográficas y personalización**
@@ -138,6 +226,28 @@ Aquí encontrarás un resumen de las novedades y mejoras más relevantes de la p
 ---
 
 ??? "Business Wallet"
+    === "v.2"
+
+        **Acceso con passkey y claves bajo control del titular**
+
+        La serie v.2 renueva el registro y el acceso al wallet en servidor con passkeys verificadas por el servicio, y deja la clave del titular bajo su control.
+
+        **Novedades principales para integradores:**
+
+        - **Registro y acceso con passkey verificada:** El servicio actúa como parte confiante WebAuthn: el usuario confirma su correo con un código y registra una passkey, que el servicio verifica en cada acceso. La sesión queda ligada a esa passkey y se avisa por correo cuando se añade una nueva. Todos los usuarios deben registrarse de nuevo al actualizar a esta versión.
+
+        - **Custodia de la clave con passkey:** La clave del titular se deriva en su dispositivo; el servicio solo guarda los datos públicos necesarios y comprueba que la clave coincide al guardar cada credencial.
+
+        - **Ciclo de vida más simple:** Las credenciales pasan de válidas a revocadas o caducadas, estados definitivos; desaparece el estado suspendido, y las credenciales caducadas que quedan huérfanas se eliminan cada día.
+
+        - **Historial de actividad en el servidor:** El historial se guarda y sincroniza entre los dispositivos del usuario.
+
+        - **Seguridad reforzada:** Errores en formato estándar (RFC 9457), orígenes permitidos por organización y límites de peticiones por IP que se aplican correctamente detrás del proxy y se comparten entre instancias.
+
+        - **Auditoría de accesos y claves:** Cada paso del registro, del acceso y de la gestión de claves queda registrado, sin incluir nunca material criptográfico.
+
+        - **Alta con invitación y alta restringida (2.3.0):** El servicio admite el alta mediante una invitación personal y permite a cada organización cerrar el alta libre.
+
     === "v.1"
 
         **Backend empresarial multi-organización**

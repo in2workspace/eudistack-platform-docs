@@ -19,7 +19,7 @@ This section covers the most frequent issues with the Issuer Portal and how to r
         - **Email in spam**: ask the recipient to check their spam folder.
     
         - **Incorrect address**: in the Issuer Portal, open the issuance detail, use **Withdraw** to cancel it, and issue a new credential with the correct address.
-        ![Credential in DRAFT status with Withdraw button](../assets/img/admin/issuer-portal/withdraw.png){ width="560" }
+        ![Withdraw and Close buttons in the detail of a draft credential](../assets/img/admin/issuer-portal/withdraw.png){ width="400" }
         
         → See [Manage issuances](issuer-portal/manage-issuances.md#statuses-during-the-issuance-flow)
 

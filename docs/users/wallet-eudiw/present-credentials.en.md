@@ -6,8 +6,8 @@ A Verifier is a service or portal that requests and validates credentials, for e
 
 ## Steps
 
-??? "1. The Verifier presents a request (QR or URL)"
-    The Verifier shows a QR code or a URL to start the verification process.
+??? "1. The Verifier presents a request (QR or code)"
+    The Verifier shows a QR code and a button to copy the access code. The QR expires when the countdown ends.
 
     **Example 1:**
 
@@ -17,16 +17,18 @@ A Verifier is a service or portal that requests and validates credentials, for e
 
     ![Verifier screen — proximity verification](../../assets/img/users/wallet-eudiw/proximity.png){ width="480" }
 
-??? "2. Scan the QR with the wallet or use a URL"
+??? "2. Scan the QR with the wallet or paste the code"
     Tap the *QR Scan* tab in the bottom navigation bar.
 
-    ![Bottom navigation bar of the wallet](../../assets/img/users/wallet-eudiw/nav-bottom-qr.png){ width="240" }
+    ![Bottom navigation bar of the wallet with the QR Scan and Credentials tabs](../../assets/img/users/wallet-eudiw/nav-bottom-qr.png){ width="240" }
 
-    **Option A — QR Scan:** point the camera at the Verifier's QR code.
+    **Option A — Scan the QR:** point the camera at the Verifier's QR code.
 
-    **Option B — Manual URL:** paste the URL directly into the text field on the same screen.
+    **Option B — Manual code:** copy the access code in the Verifier, tap *Enter code manually* and paste it.
 
-    ![QR scanning screen in the wallet](../../assets/img/users/wallet-eudiw/wallet-scan.png){ width="240" }
+    ![Scan your QR code screen in the wallet](../../assets/img/users/wallet-eudiw/wallet-scan.png){ width="240" }
+
+    ![Enter code manually dialog with the Access code field](../../assets/img/users/wallet-eudiw/wallet-scan-manual.png){ width="240" }
 
 ??? "3. The Wallet shows the credentials that match the request"
     ![Credential Request screen](../../assets/img/users/wallet-eudiw/vc-select.png){ width="240" }
@@ -44,5 +46,5 @@ A Verifier is a service or portal that requests and validates credentials, for e
 ## Privacy
 
 - Only what is confirmed is sent.
-- The wallet records each presentation in *Activity*, accessible from **[Settings → Activity](../wallet-eudiw/settings.md#actividad)**.
+- The wallet records each presentation in *Activity*, accessible from **[⋮ menu → Activity](../wallet-eudiw/settings.md#actividad)**.
 - It is possible to deny the presentation without penalty. If you want to retry, scan the Verifier's QR or link again; in some cases it may be necessary to request a new one.

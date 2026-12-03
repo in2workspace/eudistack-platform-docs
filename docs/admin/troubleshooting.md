@@ -19,7 +19,7 @@ Esta sección recoge los problemas más frecuentes del Portal Issuer y cómo res
         - **Email en spam**: pedir al destinatario que revise la carpeta de spam.
     
         - **Dirección incorrecta**: en el portal Issuer, abrir el detalle de la emisión, usar **Retirar** para cancelar y emitir una nueva credencial con la dirección correcta.
-        ![Credencial en estado DRAFT con botón Retirar](../assets/img/admin/issuer-portal/withdraw.png){ width="560" }
+        ![Botones Retirar y Cerrar del detalle de una credencial en borrador](../assets/img/admin/issuer-portal/withdraw.png){ width="400" }
         
         → Ver [Gestionar emisiones](issuer-portal/manage-issuances.md#estados-durante-el-flujo-de-emision)
 
