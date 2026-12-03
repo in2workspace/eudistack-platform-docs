@@ -150,6 +150,19 @@ En `email`, la dirección es la de la persona responsable de la máquina. EUDISt
 
 ---
 
+## Identificadores de búsqueda
+
+Un tipo puede declarar **identificadores de búsqueda**: datos de la atestación por los que se buscan sus emisiones con la [API de consulta](../guides/query-api.md#buscar-por-la-persona), por ejemplo el DNI del titular o el NIF de la organización que da los poderes.
+
+- Cada identificador tiene un `name`, que es el valor de `identifier_type` en la búsqueda, y un `field`, la ruta del dato en la atestación.
+- Los nombres los elige quien administra el tenant: en minúsculas, cifras y `_`, hasta 50 caracteres. Cada tenant tiene los suyos.
+- Al añadir un identificador, EUDIStack lo calcula también para lo ya emitido de ese tipo, en unos minutos.
+- EUDIStack no guarda el valor en claro, solo una huella con una clave propia de tu tenant.
+
+Para ver los identificadores de tu tenant, ver [Qué identificadores tiene tu tenant](../guides/query-api.md#que-identificadores-tiene-tu-tenant). Para añadir uno, pídelo a tu interlocutor de EUDIStack.
+
+---
+
 ## Si el `payload` no es válido
 
 Si el `payload` no cumple el esquema del tipo, la API responde `400 payload_validation_error`. `violations` dice qué falta o qué sobra:

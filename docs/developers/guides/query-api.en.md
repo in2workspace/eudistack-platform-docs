@@ -110,11 +110,42 @@ Searches the processes of a person. The person's data goes in the **body**, neve
     { "identifier_type": "dni", "identifier": "12345678Z", "life_cycle_status": ["VALID"] }
     ```
 
-    `identifier_type` is a **search identifier** that your tenant catalog declares for a type, for example `dni` or `colegiado`. The match is exact. EUDIStack does not store the value in clear: it compares a fingerprint of the value. If no type of your tenant declares that identifier, the API responds 400 `unknown_identifier_type`.
+    `identifier_type` is a **search identifier** that your tenant catalog declares for a type, for example `dni` or `colegiado`. Its values are not fixed: each tenant chooses its own. To find the ones of yours, see [Which identifiers your tenant has](#which-identifiers-your-tenant-has). The match is exact. EUDIStack does not store the value in clear: it compares a fingerprint of the value. If no type of your tenant declares that identifier, the API responds 400 `unknown_identifier_type`.
 
 The search accepts the same filters and the same pagination as the listing, as body fields. `life_cycle_status` is a list. The response has the same shape as the listing. The API rejects the fields it does not know.
 
 The search has a lower volume limit than the listing, because it searches personal data. See [Errors](#errors).
+
+### Which identifiers your tenant has
+
+The search identifiers are in the catalog of your tenant, in `search_identifiers` of each type. Read it with the same token you use to search:
+
+```http
+GET /issuer/api/v1/attestation-catalog HTTP/1.1
+Host: sandbox.stg.eudistack.net
+Authorization: Bearer <access_token>
+```
+
+```json
+[
+  {
+    "credential_configuration_id": "learcredential.employee.w3c.4",
+    "enabled": true,
+    "search_identifiers": [
+      { "name": "organization_identifier", "field": ["credentialSubject", "mandate", "mandator", "organizationIdentifier"] }
+    ],
+    "...": "the rest of the configuration of the type"
+  }
+]
+```
+
+- `name` is the value you send in `identifier_type`.
+- `field` is the attestation attribute that is compared with `identifier`.
+- The `name` is a label of the catalog, not a field of the response. In the example, `organization_identifier` searches by the organization of the mandator of the credential. It is not the `organization_identifier` field of the listing, which is the organization the process belongs to.
+- A type without identifiers has an empty `search_identifiers`: you can only search it by name.
+- Each identifier applies only to its type. To search attestations of several types, each type must declare an identifier with the same `name`.
+
+The identifiers are configured by the administrator of the tenant. If you need to search by an attribute that does not appear, ask your EUDIStack contact. When an identifier is added, EUDIStack also calculates it for what was already issued, within a few minutes. The full contract is in the [catalog API reference](../api-reference/issuer.en.md#catalog-api).
 
 ---
 

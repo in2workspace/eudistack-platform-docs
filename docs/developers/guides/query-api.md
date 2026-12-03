@@ -110,11 +110,42 @@ Busca los procesos de una persona. El dato de la persona va en el **cuerpo**, nu
     { "identifier_type": "dni", "identifier": "12345678Z", "life_cycle_status": ["VALID"] }
     ```
 
-    `identifier_type` es un **identificador de búsqueda** que declara el catálogo de tu tenant para un tipo, por ejemplo `dni` o `colegiado`. La coincidencia es exacta. EUDIStack no guarda el valor en claro: compara una huella del valor. Si ningún tipo de tu tenant declara ese identificador, la API responde 400 `unknown_identifier_type`.
+    `identifier_type` es un **identificador de búsqueda** que declara el catálogo de tu tenant para un tipo, por ejemplo `dni` o `colegiado`. Sus valores no son fijos: cada tenant elige los suyos. Para saber cuáles tiene el tuyo, ver [Qué identificadores tiene tu tenant](#que-identificadores-tiene-tu-tenant). La coincidencia es exacta. EUDIStack no guarda el valor en claro: compara una huella del valor. Si ningún tipo de tu tenant declara ese identificador, la API responde 400 `unknown_identifier_type`.
 
 La búsqueda admite los mismos filtros y la misma paginación que el listado, como campos del cuerpo. `life_cycle_status` es una lista. La respuesta tiene la misma forma que el listado. La API rechaza los campos que no conoce.
 
 La búsqueda tiene un límite de volumen más bajo que el listado, porque busca datos personales. Ver [Errores](#errores).
+
+### Qué identificadores tiene tu tenant
+
+Los identificadores de búsqueda están en el catálogo de tu tenant, en `search_identifiers` de cada tipo. Consúltalo con el mismo token que usas para buscar:
+
+```http
+GET /issuer/api/v1/attestation-catalog HTTP/1.1
+Host: sandbox.stg.eudistack.net
+Authorization: Bearer <access_token>
+```
+
+```json
+[
+  {
+    "credential_configuration_id": "learcredential.employee.w3c.4",
+    "enabled": true,
+    "search_identifiers": [
+      { "name": "organization_identifier", "field": ["credentialSubject", "mandate", "mandator", "organizationIdentifier"] }
+    ],
+    "...": "el resto de la configuración del tipo"
+  }
+]
+```
+
+- `name` es el valor que envías en `identifier_type`.
+- `field` es el dato de la atestación que se compara con `identifier`.
+- El `name` es una etiqueta del catálogo, no un campo de la respuesta. En el ejemplo, `organization_identifier` busca por la organización del mandator de la credencial. No es el campo `organization_identifier` del listado, que es la organización a la que pertenece el proceso.
+- Un tipo sin identificadores tiene `search_identifiers` vacío: solo se puede buscar por nombre.
+- Cada identificador vale solo para su tipo. Si buscas atestaciones de varios tipos, cada tipo tiene que declarar un identificador con el mismo `name`.
+
+Los identificadores los configura quien administra el tenant. Si necesitas buscar por un dato que no aparece, pídelo a tu interlocutor de EUDIStack. Cuando se añade un identificador, EUDIStack lo calcula también para lo ya emitido, en unos minutos. El contrato completo está en la [referencia de la API del catálogo](../api-reference/issuer.md#api-del-catalogo).
 
 ---
 

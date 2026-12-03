@@ -150,6 +150,19 @@ In `email`, the address is the address of the person responsible for the machine
 
 ---
 
+## Search identifiers
+
+A type can declare **search identifiers**: attributes of the attestation by which its issuances are searched with the [Query API](../guides/query-api.en.md#search-by-the-person), for example the holder's national ID or the tax ID of the organization that grants the powers.
+
+- Each identifier has a `name`, which is the value of `identifier_type` in the search, and a `field`, the path of the attribute in the attestation.
+- The names are chosen by the administrator of the tenant: lowercase letters, digits and `_`, up to 50 characters. Each tenant has its own.
+- When an identifier is added, EUDIStack also calculates it for what was already issued of that type, within a few minutes.
+- EUDIStack does not store the value in clear, only a fingerprint with a key of your own tenant.
+
+To see the identifiers of your tenant, see [Which identifiers your tenant has](../guides/query-api.en.md#which-identifiers-your-tenant-has). To add one, ask your EUDIStack contact.
+
+---
+
 ## If the `payload` is not valid
 
 If the `payload` does not match the schema of the type, the API responds `400 payload_validation_error`. `violations` says what is missing or what is extra:

@@ -22,6 +22,7 @@ APIs del emisor de EUDIStack para los sistemas que se integran con él: emitir a
 | [Emisión](#api-de-emision) | Emitir una atestación y renovar su oferta mientras está en borrador. | Disponible. `direct` con tipos ligados al wallet del titular: próximamente. |
 | [Consulta](#api-de-consulta) | Listar lo emitido, buscar por la persona y ver el detalle de una emisión. | Disponible. |
 | [Revocación](#api-de-revocacion) | Revocar una atestación válida. | Disponible. |
+| [Catálogo](#api-del-catalogo) | Consultar los tipos que emite tu tenant, su configuración y sus identificadores de búsqueda. | Disponible, solo lectura. |
 | [Listas de estado](#listas-de-estado) | Publicar el estado de revocación para los verificadores. | Disponible. |
 
 Los contratos describen lo que está desplegado en el entorno `stg`.
@@ -52,6 +53,15 @@ Los contratos describen lo que está desplegado en el entorno `stg`.
 [:material-download: Descargar OpenAPI](openapi/issuer-revocation.yaml){ .md-button download="issuer-revocation.yaml" }
 
 <swagger-ui src="openapi/issuer-revocation.yaml"/>
+
+---
+
+## API del catálogo
+
+[:material-book-open-variant: Guía: Qué identificadores tiene tu tenant](../guides/query-api.md#que-identificadores-tiene-tu-tenant){ .md-button }
+[:material-download: Descargar OpenAPI](openapi/issuer-catalog.yaml){ .md-button download="issuer-catalog.yaml" }
+
+<swagger-ui src="openapi/issuer-catalog.yaml"/>
 
 ---
 

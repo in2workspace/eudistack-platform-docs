@@ -1,0 +1,193 @@
+openapi: 3.1.0
+info:
+  title: EUDIStack Issuer — Attestation Catalogue API (read)
+  version: "1"
+  summary: Read the attestation types a tenant issues and how each one is configured.
+  description: |
+    Read-only view of the tenant catalogue: one entry per attestation type the tenant issues, with
+    its configuration (delivery modes, validity, subject and search identifiers).
+
+    **Search identifiers.** `search_identifiers[].name` is the value to send as `identifier_type` in
+    `POST /api/v1/issuances/search` (Query API). `field` is the path of the attestation attribute that
+    is compared. Names are chosen by the tenant administrator and differ between tenants.
+
+    **Who can read it.** A credential with the `Onboarding · Execute` power of the tenant, of
+    organization (`type: domain`) or of tenant (`type: organization`).
+
+    Errors follow the RFC 9457 problem details shape, as `application/problem+json`. `type` is an
+    error code; the codes of each HTTP status are listed in its response.
+
+    This contract describes what is deployed today. Changing the catalogue is not part of it.
+  contact:
+    name: EUDIStack
+    url: https://eudistack.net
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: https://{tenant}.stg.eudistack.net/issuer
+    description: Tenant endpoint (testing).
+    variables:
+      tenant:
+        default: sandbox
+tags:
+  - name: Catalogue
+    description: Catalogue entries of the tenant.
+
+paths:
+  /api/v1/attestation-catalog:
+    get:
+      tags: [Catalogue]
+      operationId: listCatalogEntries
+      summary: List the catalogue entries of the tenant
+      parameters:
+        - name: enabled
+          in: query
+          required: false
+          description: Only enabled (true) or disabled (false) entries. Without it, every entry.
+          schema: { type: boolean }
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The catalogue entries.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CatalogEntry" }
+              example:
+                - credential_configuration_id: learcredential.employee.w3c.4
+                  schema_uri: https://registry.eudistack.net/schemas/learcredential.employee.w3c.4
+                  enabled: true
+                  delivery_modes: [email, ui]
+                  validity: { default_days: 365, requester_can_set_dates: false }
+                  subject:
+                    fields:
+                      - [credentialSubject, mandate, mandatee, firstName]
+                      - [credentialSubject, mandate, mandatee, lastName]
+                    separator: " "
+                  search_identifiers:
+                    - name: organization_identifier
+                      field: [credentialSubject, mandate, mandator, organizationIdentifier]
+                  created: "2026-04-24T10:38:11.829294Z"
+                  updated: "2026-12-03T12:01:18.01801Z"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /api/v1/attestation-catalog/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: The `credential_configuration_id` of the entry.
+        schema: { type: string, examples: [learcredential.employee.w3c.4] }
+    get:
+      tags: [Catalogue]
+      operationId: getCatalogEntry
+      summary: Get a catalogue entry
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The entry.
+          headers:
+            ETag:
+              description: Version of the entry.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CatalogEntry" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: "`type` `catalog_entry_not_found`: the tenant catalogue has no entry with that id."
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: Access token issued by the Verifier of the tenant (see M2M authentication).
+
+  responses:
+    Unauthorized:
+      description: "The access token is missing, invalid or expired. `type`: `invalid_token` or `authentication_error`."
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Forbidden:
+      description: "The request is not allowed. `type`: `tenant_mismatch`, `tenant_not_resolved` or `insufficient_permission`."
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    InternalError:
+      description: Unexpected error.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+
+  schemas:
+    ClaimPath:
+      type: array
+      description: Path to an attribute of the attestation, as in OID4VCI `claims.path`.
+      minItems: 1
+      items: { type: string }
+      examples: [[credentialSubject, mandate, mandator, organizationIdentifier]]
+
+    CatalogEntry:
+      type: object
+      required: [credential_configuration_id, schema_uri, enabled, delivery_modes, validity, search_identifiers, created, updated]
+      properties:
+        credential_configuration_id: { type: string, description: The value to send as `credential_configuration_id` when issuing. }
+        schema_uri: { type: string, format: uri }
+        enabled: { type: boolean, description: Whether the type can be issued in the tenant. }
+        delivery_modes:
+          type: array
+          uniqueItems: true
+          items: { type: string, enum: [email, ui, direct] }
+        validity:
+          type: object
+          required: [default_days, requester_can_set_dates]
+          properties:
+            default_days: { type: integer, minimum: 1 }
+            requester_can_set_dates: { type: boolean, description: Whether `validFrom` and `validUntil` of the payload are applied. }
+            max_days: { type: integer, minimum: 1 }
+        subject:
+          type: object
+          description: The attributes that make the `subject` of the listing and the search by name.
+          properties:
+            fields:
+              type: array
+              items: { $ref: "#/components/schemas/ClaimPath" }
+            separator: { type: string }
+        search_identifiers:
+          type: array
+          description: The identifiers this type can be searched by, with `POST /api/v1/issuances/search`.
+          items:
+            type: object
+            required: [name, field]
+            properties:
+              name:
+                type: string
+                pattern: "^[a-z0-9_]{1,50}$"
+                description: The value of `identifier_type` in the search.
+              field: { $ref: "#/components/schemas/ClaimPath" }
+        created: { type: string, format: date-time }
+        updated: { type: string, format: date-time }
+
+    Problem:
+      type: object
+      description: Problem details (RFC 9457 shape). `type` is an error code.
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference }
