@@ -50,9 +50,9 @@ Cómo instalar el wallet en tu dispositivo como una aplicación, configurar tu a
         ![App del wallet abierta como aplicación independiente](../../assets/img/users/wallet-eudiw/desktop-open-app.png){ width="400" }
 
     ??? info "Instalar desde Ajustes"
-        También es posible instalar la aplicación desde **Ajustes** en cualquier momento.
+        También es posible instalar la aplicación en cualquier momento con **Instalar app**, en **menú ⋮ → Ajustes**.
         
-        ![Opción de instalación de la aplicación en Ajustes](../../assets/img/users/wallet-eudiw/install-app.png){ width="160" }
+        ![Opción Instalar app de Ajustes](../../assets/img/users/wallet-eudiw/install-app.png){ width="160" }
 
 ??? "3. Crear el passkey"
     El wallet te pedirá crear un passkey — la llave digital que protege tu acceso. Usa tu huella dactilar, reconocimiento facial o el PIN de tu dispositivo.

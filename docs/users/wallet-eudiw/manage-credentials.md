@@ -1,6 +1,6 @@
 # Gestionar credenciales
 
-Cómo consultar y eliminar credenciales del wallet.
+Cómo consultar, verificar y eliminar credenciales del wallet.
 
 ---
 
@@ -15,42 +15,44 @@ Pulsar la pestaña *Credenciales* en la barra de navegación inferior.
 ## Lista de Credenciales
 
 ??? "Ver listado"
-    Lista todas las credenciales activas con:
+    La pantalla *Mis atestaciones* muestra una tarjeta por credencial con:
 
-    - Tipo de credencial.
-    - Emisor.
+    - Tipo de credencial y la etiqueta de estado (**Credencial verificada**, **Credencial caducada** o **Credencial revocada**).
+    - Nombre e ID del emisor.
     - Estado:
 
-        - **VÁLIDO**: la credencial está vigente y puede utilizarse para presentaciones.
-        - **EXPIRADO**: la credencial ha superado su fecha de caducidad y no puede presentarse.
-        - **REVOCADO**: el emisor ha invalidado la credencial; no puede utilizarse para presentaciones.
+        - **Válida**: la credencial está vigente y puede utilizarse para presentaciones.
+        - **Caducada**: la credencial ha superado su fecha de caducidad y no puede presentarse.
+        - **Revocada**: el emisor ha invalidado la credencial; no puede utilizarse para presentaciones.
 
-    - Fecha de emisión y caducidad.
+    - Caducidad.
 
-    ![Lista de credenciales en la pestaña Credenciales](../../assets/img/users/wallet-eudiw/vc-list.png){ width="240" }
+    Los filtros **Tipo**, **Emisor** y **Estado** acotan la lista. Los botones **Mostrar datos** y **Ocultar datos** muestran u ocultan los datos de las tarjetas.
+
+    ![Pantalla Mis atestaciones con los filtros y las tarjetas de credenciales](../../assets/img/users/wallet-eudiw/vc-list.png){ width="240" }
 
 ---
 
 ## Acciones
 
 ??? "Ver detalles de una credencial"
-    Pulsar la tarjeta de una credencial para mostrar todos sus atributos.
+    Pulsar la tarjeta de una credencial para abrir sus detalles: la verificación de la credencial arriba y, debajo, todos sus atributos.
 
-    ![Lista de credenciales en la pestaña Credenciales](../../assets/img/users/wallet-eudiw/vc-list.png){ width="240" }
-
-    ![Detalles de credencial](../../assets/img/users/wallet-eudiw/vc-detail.png){ width="240" }
+    ![Detalles de una credencial con la verificación y la información de la credencial](../../assets/img/users/wallet-eudiw/vc-detail.png){ width="240" }
 
 ??? "Verificar credencial"
-    Comprueba la validez de la credencial en el momento. Muestra el emisor, la fecha de emisión, la fecha de expiración y el estado de revocación. El botón se encuentra en la parte inferior de la pantalla de detalles de la credencial.
+    El bloque *Verificación de la credencial*, arriba en los detalles, muestra la fecha de emisión, la fecha de caducidad, el emisor y el estado de revocación.
 
-    ![Botón Verificar credencial en la pantalla de detalles](../../assets/img/users/wallet-eudiw/vc-verification-button.png){ width="240" }
+    ![Bloque Verificación de la credencial con el botón Comprobar estado de la credencial](../../assets/img/users/wallet-eudiw/vc-verification-button.png){ width="240" }
 
-    ![Pantalla de verificación de credencial](../../assets/img/users/wallet-eudiw/vc-verification.png){ width="240" }
+    Pulsar **Comprobar estado de la credencial** para volver a comprobarla en ese momento.
+
+    ![Comprobación del estado de la credencial en curso](../../assets/img/users/wallet-eudiw/vc-verification.png){ width="240" }
 
 ??? "Eliminar una credencial"
-    El botón **Eliminar** se encuentra en la parte inferior de la pantalla de detalles. Elimina la credencial del wallet de forma permanente.
+    Pulsar **Eliminar credencial**, abajo en los detalles, y confirmar con **Sí, elimínala**. La credencial se elimina del wallet de forma permanente.
 
-    ![Botón Eliminar en la pantalla de detalles](../../assets/img/users/wallet-eudiw/vc-delete-button.png){ width="240" }
+    ![Botones Cerrar y Eliminar credencial en los detalles](../../assets/img/users/wallet-eudiw/vc-delete-button.png){ width="240" }
 
     !!! warning "Esta acción no se puede deshacer"
         Si necesitas volver a usarla, deberás solicitarla de nuevo al emisor.
@@ -59,4 +61,4 @@ Pulsar la pestaña *Credenciales* en la barra de navegación inferior.
 
 ## Actividad
 
-El historial de presentaciones y recepciones se consulta en **[Ajustes → Actividad](settings.md#actividad)**.
+El historial de presentaciones y recepciones se consulta en **[menú ⋮ → Actividad](settings.md#actividad)**.
