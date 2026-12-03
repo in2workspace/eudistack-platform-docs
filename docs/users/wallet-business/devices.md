@@ -6,65 +6,60 @@ El wallet permite acceder a tus credenciales desde varios dispositivos. Cada dis
 
 ## Sección Dispositivos
 
-Disponible en **[Ajustes → Mis Dispositivos](../wallet-eudiw/settings.md#myDevices)**. 
+Disponible en **[menú ⋮ → Dispositivos conectados](../wallet-eudiw/settings.md#myDevices)**.
 
-Lista todos los passkeys vinculados a la cuenta con la siguiente información:
+Muestra el **Dispositivo actual**, con la etiqueta *Este dispositivo*, y los **Otros dispositivos conectados**. Cada tarjeta indica:
 
 - Nombre del dispositivo.
-- Sesiones activas.
-- Fecha de registro.
+- Última actividad.
+- Fecha en que se añadió.
 
 ??? "ver imagenes"
-    ![Campo Mis Dispositivos en Ajustes](../../assets/img/users/wallet-buisiness/my-divices.png){ width="320" }
+    ![Opción Dispositivos conectados del menú](../../assets/img/users/wallet-buisiness/my-divices.png){ width="320" }
 
-    ![Pantalla Mis Dispositivos — detalle de un dispositivo registrado](../../assets/img/users/wallet-buisiness/detail-device.png){ width="320" }
+    ![Tarjeta del dispositivo actual con la etiqueta Este dispositivo](../../assets/img/users/wallet-buisiness/detail-device.png){ width="320" }
 
 ---
 
 ## Acciones disponibles
 
-Desde el detalle de cada dispositivo es posible:
+Desde la tarjeta de cada dispositivo es posible:
 
 ??? "Renombrar"
-    Actualiza el nombre del dispositivo para facilitar su identificación. 
+    Actualiza el nombre del dispositivo para facilitar su identificación.
 
-    Pulsar el icono de edición del dispositivo para acceder a la opción *Renombrar*.
+    Pulsar **Renombrar** en la tarjeta del dispositivo.
 
-    ![Icono de edición del dispositivo con la opción Renombrar](../../assets/img/users/wallet-buisiness/rename-click.png){ width="320" }
+    ![Tarjeta del dispositivo con la opción Renombrar](../../assets/img/users/wallet-buisiness/rename-click.png){ width="320" }
 
-    Introducir el nuevo nombre en el diálogo. El nombre se actualiza de forma inmediata.
+    Introducir el nuevo nombre en el diálogo *Renombrar Passkey*. El nombre se actualiza de forma inmediata.
 
-    ![Diálogo para introducir el nuevo nombre del dispositivo](../../assets/img/users/wallet-buisiness/rename-device.png){ width="240" }
-
-??? "Cerrar sesión"
-    Cierra la sesión activa en ese dispositivo sin eliminar el passkey. El dispositivo seguirá registrado y podrá usarse para autenticarse de nuevo.
-
-    Pulsar *Cerrar sesión* para terminar todas las sesiones activas en el dispositivo.
-
-    ![Pantalla de cierre de sesiones del dispositivo](../../assets/img/users/wallet-buisiness/close-session.png){ width="240" }
-
-    Para volver a acceder, autenticarse con el passkey del dispositivo.
-
-    ![Pantalla de inicio de sesión tras cerrar sesiones](../../assets/img/users/wallet-buisiness/start-session.png){ width="240" }
-
-    El acceso se confirma y es posible continuar utilizando el wallet desde el mismo dispositivo.
-
-    ![Pantalla de confirmación de acceso tras volver a autenticarse](../../assets/img/users/wallet-buisiness/access-confirmation.png){ width="240" }
+    ![Diálogo Renombrar Passkey con el nuevo nombre del dispositivo](../../assets/img/users/wallet-buisiness/rename-device.png){ width="240" }
 
 ??? "Eliminar"
     Borra el passkey y la vinculación del dispositivo. No será posible autenticarse desde ese dispositivo hasta volver a registrarlo.
 
-    Pulsar el icono de eliminación del dispositivo. Al confirmar, se elimina el passkey y la vinculación del dispositivo. 
+    Pulsar **Eliminar dispositivo** en la tarjeta del dispositivo y confirmar. Solo aparece en los otros dispositivos: el dispositivo actual no se puede eliminar desde sí mismo.
 
-    ![Icono de eliminación del dispositivo](../../assets/img/users/wallet-buisiness/delete-click.png){ width="320" }
+    ![Tarjeta de otro dispositivo con las opciones Renombrar y Eliminar dispositivo](../../assets/img/users/wallet-buisiness/delete-click.png){ width="320" }
 
     Para volver a registrar el dispositivo, seguir los pasos de [Primeros pasos](getting-started.md).
 
+---
 
-    ??? warning "Protección del último dispositivo"
-        No es posible eliminar el último passkey registrado. Para dar de baja el dispositivo en uso, registrar primero un nuevo dispositivo desde **[Ajustes → Mis Dispositivos](../wallet-eudiw/settings.md#myDevices)**.
+## Cerrar sesión
 
-        ![Error al intentar eliminar el último passkey registrado](../../assets/img/users/wallet-buisiness/not-delete.png){ width="400" }
+**menú ⋮ → Cerrar sesión** cierra la sesión en este dispositivo sin eliminar el passkey. El dispositivo sigue registrado y puede usarse para autenticarse de nuevo.
+
+![Menú del wallet con la opción Cerrar sesión](../../assets/img/users/wallet-buisiness/close-session.png){ width="240" }
+
+Para volver a acceder, autenticarse con el passkey del dispositivo.
+
+![Pantalla de inicio de sesión tras cerrar sesión](../../assets/img/users/wallet-buisiness/start-session.png){ width="240" }
+
+El wallet vuelve a mostrar las credenciales.
+
+![Lista de credenciales tras volver a autenticarse](../../assets/img/users/wallet-buisiness/access-confirmation.png){ width="240" }
 
 ---
 
