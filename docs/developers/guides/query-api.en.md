@@ -132,7 +132,7 @@ Authorization: Bearer <access_token>
     "credential_configuration_id": "learcredential.employee.w3c.4",
     "enabled": true,
     "search_identifiers": [
-      { "name": "provider", "field": ["credentialSubject", "mandate", "mandator", "organizationIdentifier"] }
+      { "name": "organization_identifier", "field": ["credentialSubject", "mandate", "mandator", "organizationIdentifier"] }
     ],
     "...": "the rest of the configuration of the type"
   }
@@ -141,6 +141,7 @@ Authorization: Bearer <access_token>
 
 - `name` is the value you send in `identifier_type`.
 - `field` is the attestation attribute that is compared with `identifier`.
+- The `name` is a label of the catalog, not a field of the response. In the example, `organization_identifier` searches by the organization of the mandator of the credential. It is not the `organization_identifier` field of the listing, which is the organization the process belongs to.
 - A type without identifiers has an empty `search_identifiers`: you can only search it by name.
 - Each identifier applies only to its type. To search attestations of several types, each type must declare an identifier with the same `name`.
 

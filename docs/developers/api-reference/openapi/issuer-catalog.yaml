@@ -68,7 +68,7 @@ paths:
                       - [credentialSubject, mandate, mandatee, lastName]
                     separator: " "
                   search_identifiers:
-                    - name: provider
+                    - name: organization_identifier
                       field: [credentialSubject, mandate, mandator, organizationIdentifier]
                   created: "2026-04-24T10:38:11.829294Z"
                   updated: "2026-12-03T12:01:18.01801Z"

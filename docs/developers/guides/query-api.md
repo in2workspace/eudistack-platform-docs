@@ -132,7 +132,7 @@ Authorization: Bearer <access_token>
     "credential_configuration_id": "learcredential.employee.w3c.4",
     "enabled": true,
     "search_identifiers": [
-      { "name": "provider", "field": ["credentialSubject", "mandate", "mandator", "organizationIdentifier"] }
+      { "name": "organization_identifier", "field": ["credentialSubject", "mandate", "mandator", "organizationIdentifier"] }
     ],
     "...": "el resto de la configuración del tipo"
   }
@@ -141,6 +141,7 @@ Authorization: Bearer <access_token>
 
 - `name` es el valor que envías en `identifier_type`.
 - `field` es el dato de la atestación que se compara con `identifier`.
+- El `name` es una etiqueta del catálogo, no un campo de la respuesta. En el ejemplo, `organization_identifier` busca por la organización del mandator de la credencial. No es el campo `organization_identifier` del listado, que es la organización a la que pertenece el proceso.
 - Un tipo sin identificadores tiene `search_identifiers` vacío: solo se puede buscar por nombre.
 - Cada identificador vale solo para su tipo. Si buscas atestaciones de varios tipos, cada tipo tiene que declarar un identificador con el mismo `name`.
 
