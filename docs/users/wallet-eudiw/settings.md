@@ -1,75 +1,58 @@
 # Ajustes
 
-Accesible desde la pestaña *Ajustes* en la barra de navegación inferior.
+Los ajustes y el resto de opciones del wallet están en el menú **⋮**, arriba a la derecha.
 
-![Barra de navegación inferior — pestaña Ajustes](../../assets/img/users/wallet-eudiw/nav-bottom-setting.png){ width="240" }
+![Menú del wallet con las opciones Actividad, Dispositivos conectados, Ajustes, Acerca de y Cerrar sesión](../../assets/img/users/wallet-eudiw/menu.png){ width="240" }
 
-Desde aquí es posible consultar el historial de actividad, personalizar la apariencia y el idioma, gestionar la cámara para el escaneo de QR y acceder a recursos de soporte.
+Desde el menú puedes consultar la actividad, gestionar tus dispositivos, cambiar el idioma, el tema y la cámara, y consultar la información de la aplicación y el soporte. La opción **Cerrar sesión** termina la sesión en este dispositivo.
 
 ---
 
 <a id="actividad"></a>
 ??? "Actividad"
-    Historial de operaciones realizadas con el wallet. Lista cada credencial recibida, presentada o eliminada, con timestamp e issuer/verifier asociado.
+    Historial de operaciones del wallet. Cada entrada indica la credencial recibida, presentada o eliminada, el emisor o el verificador y la fecha.
 
-    ![Campo Actividad en Ajustes](../../assets/img/users/wallet-eudiw/activity.png){ width="320" }
+    - Filtra el historial con **Toda la actividad**, **Recibidas**, **Presentadas** o **Eliminadas**.
+    - Pulsa **Exportar historial de actividad** para descargar el historial en un fichero CSV.
 
-    ![Historial de actividad](../../assets/img/users/wallet-eudiw/activity-detail.png){ width="240" }
-
-??? "Desenfoque de privacidad"
-    Desenfoca los datos de las credenciales en las vistas de lista y detalle. Útil para proteger información sensible en entornos públicos.
-
-    **Predeterminado:** desactivado.
-
-    ![Ajuste de desenfoque de privacidad activado en Ajustes](../../assets/img/users/wallet-eudiw/privacy.png){ width="240" }
-
-??? "Modo oscuro"
-    Cambia el tema de la aplicación entre el modo claro y el modo oscuro.
-
-    **Predeterminado:** desactivado (tema claro).
-
-    ![Ajuste de modo oscuro en Ajustes](../../assets/img/users/wallet-eudiw/mode.png){ width="240" }
-
----
-
-??? "Cámara seleccionada"
-    Permite elegir qué cámara del dispositivo se utiliza para escanear códigos QR. Muestra una vista previa en tiempo real de la cámara seleccionada.
-
-    ![Pantalla de selección de cámara en Ajustes](../../assets/img/users/wallet-eudiw/camera.png){ width="240" }
-
-??? "Selector de idioma"
-    Permite cambiar el idioma de la aplicación. El idioma seleccionado se guarda y se aplica en todas las sesiones.
-
-    Idiomas disponibles: **Castellano**, **English**, **Català**.
-
-    ![Pantalla de selección de idioma en Ajustes](../../assets/img/users/wallet-eudiw/language.png){ width="240" }
-
----
-
-??? "Base de conocimiento"
-    Enlace a la documentación oficial y recursos de ayuda.
-
-    ![Enlace a la base de conocimiento en Ajustes](../../assets/img/users/wallet-eudiw/docks.png){ width="240" }
-
-??? "Ver logs"
-    Muestra los registros de errores de cámara recogidos durante el uso de la aplicación. Visible en ambos tipos de wallet cuando está habilitado por la configuración del entorno.
-
-    ![Pantalla de registros de cámara en Ajustes](../../assets/img/users/wallet-eudiw/see_logs.png){ width="240" }
-
-??? "Enviar logs"
-    Esta función solo es visible para algunos clientes.
-
-    ![Botón Enviar logs en Ajustes](../../assets/img/users/wallet-eudiw/send_logs.png){ width="240" }
+    ![Pantalla Actividad con los filtros y la opción Exportar historial de actividad](../../assets/img/users/wallet-eudiw/activity-detail.png){ width="240" }
 
 <a id="myDevices"></a>
-??? "Mis Dispositivos"
-    Gestiona los dispositivos vinculados a la cuenta.
+??? "Dispositivos conectados"
+    Muestra el dispositivo actual y los demás dispositivos vinculados a tu wallet. Desde aquí puedes renombrar un dispositivo o revocar su acceso.
 
-    ![Campo Mis Dispositivos en Ajustes](../../assets/img/users/wallet-buisiness/my-divices.png){ width="240" }
+    ![Pantalla Dispositivos conectados con el dispositivo actual](../../assets/img/users/wallet-buisiness/my-divices.png){ width="240" }
 
     → Ver [Dispositivos y claves](../wallet-business/devices.md)
 
 ---
+
+## Ajustes
+
+??? "Idioma"
+    Cambia el idioma de la aplicación. El wallet guarda el idioma elegido para las siguientes sesiones.
+
+    Idiomas disponibles: **Castellano**, **English**, **Català**.
+
+    Si tu idioma no está en la lista, activa **Activar traducción automática** y elige el idioma en **Traducir a**. El navegador traduce los textos de la interfaz sin conexión a internet. Es una traducción automática, no profesional. El wallet nunca traduce tus credenciales ni las envía a un servicio de traducción.
+
+    ![Apartado Idioma de Ajustes con los tres idiomas y la traducción automática](../../assets/img/users/wallet-eudiw/language.png){ width="320" }
+
+??? "Tema"
+    El interruptor **Modo oscuro** cambia la aplicación entre el tema claro y el tema oscuro.
+
+    **Predeterminado:** desactivado (tema claro).
+
+    ![Apartado Tema de Ajustes con el interruptor Modo oscuro](../../assets/img/users/wallet-eudiw/mode.png){ width="320" }
+
+??? "Cámara seleccionada"
+    Elige en el desplegable la cámara del dispositivo para escanear códigos QR.
+
+    ![Apartado Cámara seleccionada de Ajustes con el desplegable de cámaras](../../assets/img/users/wallet-eudiw/camera.png){ width="320" }
+
+---
+
+## Acerca de
 
 <!-- Oculto de momento: campo "Tipo de wallet" (EUDIW / Business Wallet)
 <a id="walletType"></a>
@@ -85,7 +68,26 @@ Desde aquí es posible consultar el historial de actividad, personalizar la apar
         ![Campo Tipo de wallet en Ajustes mostrando Business Wallet](../../assets/img/users/type-wallet-buisiness.png){ width="320" }
 -->
 
-??? "Versión"
-    Número de versión actual de la aplicación. Solo informativo.
+??? "Información de la aplicación"
+    Muestra la versión y la build de la aplicación. Solo es informativo.
 
-    ![Campo versión en Ajustes](../../assets/img/users/wallet-eudiw/version.png){ width="320" }
+    ![Bloque Información de la aplicación en Acerca de](../../assets/img/users/wallet-eudiw/version.png){ width="320" }
+
+??? "Legal"
+    Da acceso a los **Términos de servicio**, la **Política de privacidad**, el **Aviso legal** y las **Licencias de software de código abierto**.
+
+??? "Soporte"
+    - **Centro de ayuda** abre la base de conocimiento de tu organización en una ventana nueva. Solo aparece si tu organización tiene una.
+    - **Contactar con soporte** muestra el correo de soporte y un botón para copiarlo.
+    - **Reportar incidencia** te pide que no incluyas datos personales. Al confirmar, abre el gestor de incidencias en una ventana nueva.
+
+    ![Apartado Soporte en Acerca de con el enlace Centro de ayuda](../../assets/img/users/wallet-eudiw/docks.png){ width="320" }
+
+---
+
+## En la lista de credenciales
+
+??? "Mostrar u ocultar datos"
+    Los botones **Mostrar datos** y **Ocultar datos** de la lista de credenciales muestran u ocultan los datos de tus credenciales. Oculta los datos para proteger tu información en lugares públicos.
+
+    ![Botones Mostrar datos y Ocultar datos de la lista de credenciales](../../assets/img/users/wallet-eudiw/privacy.png){ width="320" }
